@@ -1,0 +1,39 @@
+table,column,meaning
+ingredients,ingredient_id,Internal ID
+ingredients,ingredient_name,Standardized name
+ingredients,casNo,CAS number(s)
+ingredients,ecNo,EC number(s)
+ingredients,pubchem_cid,PubChem compound ID(s)
+ingredients,pubchem,PubChem link(s)
+ingredients,in_beautee,1 = found in BEAUTEE
+ingredients,function,Function(s) listed by CureSkin
+ingredients,is_active,"CureSkin field; check the source for its definition. Empty = unknown, NOT safe"
+ingredients,fa_trigger,"CureSkin field; check the source for its definition. Empty = unknown, NOT safe"
+ingredients,comedogenic,"CureSkin field; check the source for its definition. Empty = unknown, NOT safe"
+ingredients,fragrance,"CureSkin field; check the source for its definition. Empty = unknown, NOT safe"
+ingredients,eu_allergen,"CureSkin field; check the source for its definition. Empty = unknown, NOT safe"
+ingredients,alcohol_type,"CureSkin field; check the source for its definition. Empty = unknown, NOT safe"
+ingredients,pregnancy_caution,"CureSkin field; check the source for its definition. Empty = unknown, NOT safe"
+ingredients,in_cureskin,1 = found in CureSkin
+synonyms,synonym,Name variant
+synonyms,ingredient_id,Internal ID
+products,code,Product barcode
+products,product_name,product name (from product record)
+products,brands,brands (from product record)
+products,categories,categories (from product record)
+products,ingredients_text,ingredients text (from product record)
+products,url,Link
+products,image_url,image url (from product record)
+products,countries,countries (from product record)
+products,search_term,Search that returned the record (not a verified category)
+products,collected_on,Collection date
+product_ingredients,code,Product barcode
+product_ingredients,position,Order in the ingredient list
+product_ingredients,raw_name,Name as written on the product record
+product_ingredients,ingredient_name,Standardized name
+product_ingredients,ingredient_id,Internal ID
+ingredient_references,ingredient_id,Internal ID
+ingredient_references,supports,What the source was used for
+ingredient_references,source,Source name
+ingredient_references,url,Link
+ingredient_references,added_on,Date recorded
