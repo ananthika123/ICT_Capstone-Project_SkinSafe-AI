@@ -248,6 +248,13 @@ export default function App() {
         allergies: allergyList,
         avoid_ingredients: avoidList,
         sensitive: savedProfile.sensitivity === "Yes",
+        category:
+          productData.category && productData.category !== "Not specified"
+            ? productData.category
+            : null,
+        fragrance_free: Boolean(productData.fragranceFree),
+        max_budget: productData.maxBudget ? Number(productData.maxBudget) : null,
+        top_n: 8,
       };
 
       console.log("Sending data to backend:", requestData);
@@ -362,6 +369,7 @@ export default function App() {
     return (
       <AnalysisResults
         productData={currentProduct}
+        profile={savedSkinProfile || undefined}
         onBack={backFromResults}
         onBackToDashboard={backToDashboard}
       />

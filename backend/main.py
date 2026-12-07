@@ -1,10 +1,11 @@
 
 import json
 from pathlib import Path
+from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from services.ingredient_analysis import analyze_ingredients
 from services.recommendation_engine import recommend_products
@@ -89,6 +90,16 @@ class AnalysisRequest(BaseModel):
 
     sensitive: bool = False
 
+    category: Optional[str] = None
+
+    preferred_categories: list[str] = []
+
+    fragrance_free: bool = False
+
+    max_budget: Optional[float] = None
+
+    top_n: int = Field(default=6, ge=1, le=20)
+
 
 # ==========================================
 # ROOT ENDPOINT
@@ -120,7 +131,11 @@ def analyze_product(request: AnalysisRequest):
         "allergies": request.allergies,
         "avoid_list": request.avoid_ingredients,
         "avoid_ingredients": request.avoid_ingredients,
-        "sensitive": request.sensitive
+        "sensitive": request.sensitive,
+        "category": request.category or "",
+        "preferred_categories": request.preferred_categories,
+        "fragrance_free": request.fragrance_free,
+        "max_budget": request.max_budget,
     }
 
     # Ingredient analysis
@@ -135,13 +150,54 @@ def analyze_product(request: AnalysisRequest):
         skin_profile=skin_profile,
         analyzed_ingredients=analysis_results,
         products=product_database,
-        top_n=3
+        top_n=request.top_n
     )
 
     return {
         "ingredient_analysis": analysis_results,
         "recommendations": recommendations
     }
+
+
+# ==========================================
+# OCR ENDPOINTS (SHARED WITH APP.MAIN)
+# ==========================================
+
+try:
+    from app.main import (
+        run_ocr as _app_run_ocr,
+        upload as _app_upload,
+        upload_and_ocr as _app_upload_and_ocr,
+    )
+
+    app.add_api_route("/upload", _app_upload, methods=["POST"])
+    app.add_api_route("/ocr/{image_id}", _app_run_ocr, methods=["POST"])
+    app.add_api_route("/ocr", _app_upload_and_ocr, methods=["POST"])
+    OCR_AVAILABLE = True
+except ImportError as ocr_import_error:
+    OCR_AVAILABLE = False
+    _OCR_IMPORT_ERROR = str(ocr_import_error)
+
+    @app.post("/upload")
+    async def upload_unavailable(file: UploadFile = File(...)):
+        raise HTTPException(
+            status_code=503,
+            detail=f"OCR dependencies are not installed on this server: {_OCR_IMPORT_ERROR}",
+        )
+
+    @app.post("/ocr/{image_id}")
+    def ocr_by_id_unavailable(image_id: str):
+        raise HTTPException(
+            status_code=503,
+            detail=f"OCR dependencies are not installed on this server: {_OCR_IMPORT_ERROR}",
+        )
+
+    @app.post("/ocr")
+    async def ocr_unavailable(file: UploadFile = File(...)):
+        raise HTTPException(
+            status_code=503,
+            detail=f"OCR dependencies are not installed on this server: {_OCR_IMPORT_ERROR}",
+        )
 
 
 # ==========================================
@@ -153,6 +209,7 @@ def health_check():
 
     return {
         "status": "healthy",
+        "ocr_available": OCR_AVAILABLE,
         "ingredient_database": len(ingredient_database),
         "product_database": len(product_database)
     }

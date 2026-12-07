@@ -9,8 +9,6 @@ import {
   Sparkles,
   UserRound,
   Droplets,
-  Search,
-  Leaf,
   Info,
   Camera,
   CircleHelp,
@@ -112,7 +110,8 @@ function IngredientCard({ item }) {
   const manualReview = item?.manual_review === true || item?.manualReview === true || status === "unknown" || status.includes("review");
   const functions = asArray(item?.functions || item?.ingredient_functions || item?.function);
   const concerns = asArray(item?.concerns || item?.related_concerns);
-  const message = item?.message || item?.notes || item?.personalized_notes || item?.compatibility || "";
+  const personalizedNotes = asArray(item?.personalized_notes);
+  const message = item?.message || item?.notes || item?.compatibility || "";
   const tone = allergyConflict ? "danger" : manualReview ? "warning" : matchedName ? "good" : "neutral";
   const label = allergyConflict ? "Allergy conflict" : avoidConflict ? "Avoid-list match" : manualReview ? "Needs review" : matchedName ? "Matched" : "Not identified";
 
@@ -138,12 +137,22 @@ function IngredientCard({ item }) {
         </div>
       )}
       {message && !allergyConflict && !manualReview && <p className="mt-3 text-sm leading-6 text-stone-600">{String(message)}</p>}
+      {personalizedNotes.length > 0 && (
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-stone-600">
+          {personalizedNotes.map((note, idx) => (
+            <li key={`${note}-${idx}`}>{String(note)}</li>
+          ))}
+        </ul>
+      )}
     </article>
   );
 }
 
 function RecommendationCard({ product, index }) {
   const title = product?.product_name || product?.productName || product?.name || product?.title || `Recommended product ${index + 1}`;
+  const brand = product?.brand;
+  const price = product?.price;
+  const productUrl = product?.product_url || product?.url;
   const score = product?.score;
   const reasons = asArray(product?.reasons || product?.match_reasons || product?.reason);
   const warnings = asArray(product?.warnings);
@@ -154,41 +163,83 @@ function RecommendationCard({ product, index }) {
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf2e8] text-[#627a52]"><Droplets size={21} /></div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <h3 className="font-semibold text-stone-800">{title}</h3>
-            {score !== undefined && <Badge tone="good">Match score {score}</Badge>}
+            <div>
+              <h3 className="font-semibold text-stone-800">{title}</h3>
+              {brand && <p className="text-xs font-medium text-stone-500">{brand}</p>}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {typeof price === "number" && <Badge tone="neutral">₹{price}</Badge>}
+              {score !== undefined && <Badge tone="good">Match score {score}</Badge>}
+            </div>
           </div>
           {productType && <p className="mt-1 text-sm text-stone-500">{productType}</p>}
         </div>
       </div>
       {reasons.length > 0 && <div className="mt-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">Why it matches</p><div className="flex flex-wrap gap-2">{reasons.map((reason, i) => <Badge key={`${reason}-${i}`} tone="brand">{String(reason)}</Badge>)}</div></div>}
       {warnings.length > 0 && <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-700"><div className="flex gap-2"><AlertTriangle size={16} className="shrink-0" />{warnings.map((w) => typeof w === "string" ? w : w?.message || w?.description || JSON.stringify(w)).join("; ")}</div></div>}
+      {productUrl && (
+        <div className="mt-3">
+          <a href={productUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-[#526b46] underline hover:text-[#355c45]">
+            View product details
+          </a>
+        </div>
+      )}
     </article>
   );
 }
 
 export default function AnalysisResults({ productData = {}, profile: propProfile, onBack, onBackToDashboard }) {
-  const [imageUrl, setImageUrl] = useState("");
+  const [recCategoryFilter, setRecCategoryFilter] = useState("All");
+  const [recHideIncomplete, setRecHideIncomplete] = useState(false);
+  const [recMaxBudget, setRecMaxBudget] = useState(
+    productData?.maxBudget ? String(productData.maxBudget) : ""
+  );
   const backHandler = onBack || onBackToDashboard;
   const concerns = asArray(productData.concerns);
   const category = productData.category || "Not specified";
   const payload = getAnalysisPayload(productData);
   const ingredients = getIngredientList(payload);
   const recommendations = getRecommendations(payload);
+  const availableRecCategories = useMemo(() => {
+    const cats = new Set(
+      recommendations.map((p) => p?.category || p?.type).filter(Boolean)
+    );
+    return ["All", ...Array.from(cats)];
+  }, [recommendations]);
+  const filteredRecommendations = useMemo(() => {
+    const parsedBudget =
+      recMaxBudget && Number(recMaxBudget) > 0 ? Number(recMaxBudget) : null;
+    return recommendations.filter((product) => {
+      const cat = product?.category || product?.type || "Unknown";
+      if (recCategoryFilter !== "All" && cat !== recCategoryFilter) return false;
+      if (recHideIncomplete && asArray(product?.warnings).length > 0) return false;
+      if (
+        parsedBudget !== null &&
+        typeof product?.price === "number" &&
+        product.price > parsedBudget
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [recommendations, recCategoryFilter, recHideIncomplete, recMaxBudget]);
   const warnings = useMemo(() => getWarnings(payload, ingredients), [payload, ingredients]);
   const ingredientCount = ingredients.length;
   const matchedCount = ingredients.filter((item) => (item?.matched_name || item?.matchedName || item?.canonical_name) && !(item?.manual_review || item?.manualReview)).length;
   const reviewCount = ingredients.filter((item) => item?.manual_review === true || item?.manualReview === true || String(item?.status || "").toLowerCase() === "unknown").length;
   const conflictCount = ingredients.filter((item) => item?.allergy_conflict === true || item?.allergyConflict === true || item?.avoid_list_conflict === true || item?.avoidListConflict === true).length;
 
+  const generatedImageUrl = useMemo(() => {
+    if (productData.imagePreview || !productData.image) return "";
+    return URL.createObjectURL(productData.image);
+  }, [productData.image, productData.imagePreview]);
+
   useEffect(() => {
-    if (!productData.image) {
-      setImageUrl("");
-      return;
-    }
-    const url = URL.createObjectURL(productData.image);
-    setImageUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [productData.image]);
+    if (!generatedImageUrl) return undefined;
+    return () => URL.revokeObjectURL(generatedImageUrl);
+  }, [generatedImageUrl]);
+
+  const imageUrl = productData.imagePreview || generatedImageUrl;
 
   let profile = propProfile || {};
   if (!propProfile) {
@@ -198,7 +249,10 @@ export default function AnalysisResults({ productData = {}, profile: propProfile
   const profileName = profile.name || "User";
   const skinType = profile.skinType || profile.skin_type || "Not specified";
   const sensitivity = profile.sensitivity || "Not specified";
-  const allergies = profile.allergies || profile.avoidIngredients || profile.avoid_ingredients || "Not provided";
+  const combinedAvoid = [profile.allergies, profile.avoidIngredients || profile.avoid_ingredients]
+    .filter(Boolean)
+    .join(", ");
+  const allergies = combinedAvoid || "Not provided";
   const productName = productData.productName || productData.product_name || productData.name || "Product analysis";
 
   return (
@@ -253,8 +307,55 @@ export default function AnalysisResults({ productData = {}, profile: propProfile
         )}
 
         <section className="mb-8">
-          <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718365]">Personalized suggestions</p><h2 className="mt-1 text-xl font-semibold text-stone-800">Recommendations for your profile</h2></div><Badge tone="brand">{recommendations.length} suggestions</Badge></div>
-          {recommendations.length > 0 ? <div className="grid gap-3 md:grid-cols-2">{recommendations.map((product, i) => <RecommendationCard key={product?.product_id || product?.id || `${product?.name || product?.product_name}-${i}`} product={product} index={i}/>)}</div> : <div className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-500">No product recommendations were returned for this analysis.</div>}
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718365]">Personalized suggestions</p>
+              <h2 className="mt-1 text-xl font-semibold text-stone-800">Recommendations for your profile</h2>
+            </div>
+            <Badge tone="brand">{filteredRecommendations.length} suggestions</Badge>
+          </div>
+
+          {recommendations.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
+                <span>Category:</span>
+                <select
+                  value={recCategoryFilter}
+                  onChange={(e) => setRecCategoryFilter(e.target.value)}
+                  className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs text-stone-700 outline-none"
+                >
+                  {availableRecCategories.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-600">
+                <span>Max budget:</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="any"
+                  value={recMaxBudget}
+                  onChange={(e) => setRecMaxBudget(e.target.value)}
+                  placeholder="Any"
+                  className="w-24 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs text-stone-700 outline-none"
+                />
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-stone-600">
+                <input
+                  type="checkbox"
+                  checked={recHideIncomplete}
+                  onChange={(e) => setRecHideIncomplete(e.target.checked)}
+                  className="rounded border-stone-300"
+                />
+                Hide items with missing data warnings
+              </label>
+            </div>
+          )}
+
+          {filteredRecommendations.length > 0 ? <div className="grid gap-3 md:grid-cols-2">{filteredRecommendations.map((product, i) => <RecommendationCard key={product?.product_id || product?.id || `${product?.name || product?.product_name}-${i}`} product={product} index={i}/>)}</div> : <div className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-500">No product recommendations match your current filter selection.</div>}
         </section>
 
         <section className="mb-8 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">

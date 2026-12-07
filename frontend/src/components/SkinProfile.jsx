@@ -40,6 +40,7 @@ function SkinProfile({ onBack, onSave }) {
     skinType: "",
     sensitivity: "",
     allergies: "",
+    avoidIngredients: "",
     concerns: [],
   });
 
@@ -78,7 +79,7 @@ function SkinProfile({ onBack, onSave }) {
             .maybeSingle(),
           supabase
             .from("skin_profiles")
-            .select("skin_type, sensitivity, concerns, allergies")
+            .select("skin_type, sensitivity, concerns, allergies, avoid_ingredients")
             .eq("user_id", user.id)
             .maybeSingle(),
         ]);
@@ -95,12 +96,16 @@ function SkinProfile({ onBack, onSave }) {
         const allergyList = Array.isArray(skinData?.allergies)
           ? skinData.allergies
           : [];
+        const avoidList = Array.isArray(skinData?.avoid_ingredients)
+          ? skinData.avoid_ingredients
+          : [];
 
         setFormData({
           name: profileData?.full_name || user.user_metadata?.full_name || "",
           skinType: skinData?.skin_type || "",
           sensitivity: skinData?.sensitivity || "",
           allergies: allergyList.join(", "),
+          avoidIngredients: avoidList.join(", "),
           concerns: Array.isArray(skinData?.concerns) ? skinData.concerns : [],
         });
       }
@@ -150,6 +155,10 @@ function SkinProfile({ onBack, onSave }) {
         .split(",")
         .map((item) => item.trim())
         .filter(Boolean);
+      const avoidList = formData.avoidIngredients
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
 
       const { error: nameError } = await supabase
         .from("profiles")
@@ -172,6 +181,7 @@ function SkinProfile({ onBack, onSave }) {
             sensitivity: formData.sensitivity,
             concerns: formData.concerns,
             allergies: allergyList,
+            avoid_ingredients: avoidList,
             updated_at: new Date().toISOString(),
           },
           { onConflict: "user_id" }
@@ -395,7 +405,7 @@ function SkinProfile({ onBack, onSave }) {
             />
           </section>
 
-          {/* Allergies */}
+          {/* Allergies & Avoid List */}
           <section className="rounded-[2rem] border border-[#e8e5db] bg-[#fffefa] p-6 shadow-sm sm:p-8">
             <div className="mb-5 flex items-center gap-3">
               <span className="rounded-xl bg-[#f2e9dc] p-3 text-[#927453]">
@@ -407,18 +417,39 @@ function SkinProfile({ onBack, onSave }) {
               </div>
             </div>
 
-            <textarea
-              name="allergies"
-              value={formData.allergies}
-              onChange={(e) => updateField("allergies", e.target.value)}
-              placeholder="Example: Fragrance, essential oils, alcohol..."
-              rows={4}
-              className={inputStyle + " resize-none"}
-            />
+            <div className="space-y-4">
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-[#465749]">
+                  Known Allergies
+                </label>
+                <textarea
+                  name="allergies"
+                  value={formData.allergies}
+                  onChange={(e) => updateField("allergies", e.target.value)}
+                  placeholder="Example: Fragrance, essential oils, linalool..."
+                  rows={3}
+                  className={inputStyle + " resize-none"}
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-[#465749]">
+                  Personal Avoid List
+                </label>
+                <textarea
+                  name="avoidIngredients"
+                  value={formData.avoidIngredients}
+                  onChange={(e) => updateField("avoidIngredients", e.target.value)}
+                  placeholder="Example: Alcohol, parabens, sulfates..."
+                  rows={3}
+                  className={inputStyle + " resize-none"}
+                />
+              </div>
+            </div>
 
             <p className="mt-2 text-xs leading-5 text-[#8a9488]">
-              Enter ingredients separated by commas. Only include known allergies
-              or ingredients you personally prefer to avoid.
+              Enter ingredients separated by commas. Products containing these
+              will be flagged in analysis and excluded from recommendations.
             </p>
           </section>
 

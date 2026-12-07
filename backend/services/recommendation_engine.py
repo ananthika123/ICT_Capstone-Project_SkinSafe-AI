@@ -271,7 +271,7 @@ def recommend_products(
             )
 
     # ======================================
-    # USER SKIN PROFILE
+    # USER SKIN PROFILE & PREFERENCES
     # ======================================
 
     skin_type = normalize(
@@ -280,9 +280,38 @@ def recommend_products(
 
     concerns = {
         normalize(value)
-        for value in skin_profile.get("concerns", [])
+        for value in (
+            skin_profile.get("concerns", [])
+            or skin_profile.get("skin_concerns", [])
+        )
         if normalize(value)
     }
+
+    selected_category = normalize(
+        skin_profile.get("category", "")
+    )
+    if selected_category in {"not specified", "other", "all", ""}:
+        selected_category = ""
+
+    preferred_categories_input = {
+        normalize(value)
+        for value in skin_profile.get("preferred_categories", [])
+        if normalize(value)
+    }
+
+    fragrance_free = bool(skin_profile.get("fragrance_free", False))
+    if fragrance_free:
+        allergies = allergies | {"fragrance"}
+
+    raw_budget = skin_profile.get("max_budget")
+    max_budget = None
+    if raw_budget not in (None, "", 0, "0"):
+        try:
+            parsed_budget = float(raw_budget)
+            if parsed_budget > 0:
+                max_budget = parsed_budget
+        except (TypeError, ValueError):
+            max_budget = None
 
     # Find preferred categories from user concerns
     preferred_categories = set()
@@ -300,6 +329,25 @@ def recommend_products(
     # ======================================
 
     for product in products:
+
+        product_category = get_product_category(product)
+        normalized_product_category = normalize(product_category)
+
+        # Strict category filter when user explicitly selects a category
+        if selected_category and normalized_product_category != selected_category:
+            continue
+
+        if (
+            not selected_category
+            and preferred_categories_input
+            and normalized_product_category not in preferred_categories_input
+        ):
+            continue
+
+        product_price = product.get("price")
+        if max_budget is not None and isinstance(product_price, (int, float)):
+            if product_price > max_budget:
+                continue
 
         product_ingredients = get_product_ingredients(product)
 
@@ -329,16 +377,13 @@ def recommend_products(
         warnings = []
 
         # ==================================
-        # CLEANED CATEGORY
-        # ==================================
-
-        product_category = get_product_category(product)
-
-        # ==================================
         # CATEGORY-BASED SCORING
         # ==================================
 
-        if product_category in preferred_categories:
+        if selected_category and normalized_product_category == selected_category:
+            score += 15
+            reasons.append(f"Matches selected category: {product_category}")
+        elif product_category in preferred_categories:
 
             score += 10
 
@@ -346,6 +391,16 @@ def recommend_products(
                 f"Category matches selected concerns: "
                 f"{product_category}"
             )
+
+        if fragrance_free:
+            reasons.append("Free of listed fragrance ingredients")
+
+        if max_budget is not None:
+            if isinstance(product_price, (int, float)):
+                score += 10
+                reasons.append(f"Within budget ({product_price})")
+            else:
+                warnings.append("Price data unavailable for budget filtering")
 
         # ==================================
         # SKIN TYPE MATCHING
@@ -468,6 +523,8 @@ def recommend_products(
             "brand": product.get("brand"),
 
             "category": product_category,
+
+            "price": product_price,
 
             "score": score,
 

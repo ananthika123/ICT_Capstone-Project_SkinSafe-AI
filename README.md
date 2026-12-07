@@ -34,16 +34,41 @@ Users can upload a product ingredient-label image. The system extracts ingredien
 ```text
 SkinSafe-AI/
 ├── abstract/
-├── datasets/
+├── dataset/
 │   ├── raw/
-│   └── processed/
+│   ├── processed/
+│   └── final/
+├── documentation/
 ├── frontend/
 ├── backend/
-├── notebooks/
-├── docs/
+│   ├── app/          # OpenCV + EasyOCR pipeline (/upload, /ocr)
+│   ├── data/         # Cleaned ingredient/product JSON & SQLite DB
+│   ├── database/     # Dataset cleaning, validation & DB scripts
+│   ├── services/     # RapidFuzz matching, analysis & recommendations
+│   ├── tests/
+│   └── main.py       # Unified FastAPI server (/analyze, /ocr, /upload, /health)
+├── notebook/
 ├── README.md
 └── .gitignore
 ```
+
+### Running Locally
+
+#### 1. Backend (FastAPI)
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+The unified API runs at `http://127.0.0.1:8000` and provides `/health`, `/upload`, `/ocr`, `/ocr/{image_id}`, and `/analyze`.
+
+#### 2. Frontend (React + Vite)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Configure `frontend/.env` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` before running.
 
 ### Team Work
 - Member 1: Dataset & Database
@@ -55,4 +80,4 @@ SkinSafe-AI/
 SkinSafe AI is an informational tool. It does not provide medical advice, diagnose skin conditions, or guarantee that a cosmetic product is safe for every user.
 
 ### Project Status
-🚧 Currently under development.
+Integrated end-to-end across dataset, OCR, ingredient analysis, recommendation engine, and React frontend.

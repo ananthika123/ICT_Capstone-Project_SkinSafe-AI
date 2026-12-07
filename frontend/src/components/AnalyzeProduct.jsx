@@ -28,8 +28,13 @@ const productCategories = [
   "Moisturizer",
   "Sunscreen",
   "Toner",
+  "Exfoliator",
+  "Eye Cream",
+  "Face Mask",
   "Other",
 ];
+
+const API_BASE_URL = "http://127.0.0.1:8000";
 
 export default function AnalyzeProduct({ onBack, onAnalyze }) {
   const [image, setImage] = useState(null);
@@ -37,12 +42,72 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
   const [category, setCategory] = useState("");
   const [concerns, setConcerns] = useState([]);
   const [ingredientsText, setIngredientsText] = useState("");
+  const [fragranceFree, setFragranceFree] = useState(false);
+  const [maxBudget, setMaxBudget] = useState("");
+  const [ocrLoading, setOcrLoading] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState("");
+  const [ocrError, setOcrError] = useState("");
+  const [ocrThreshold, setOcrThreshold] = useState(false);
   const [error, setError] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraLoading, setCameraLoading] = useState(false);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const cameraInputRef = useRef(null);
+
+  // Extract ingredients from an uploaded or captured product label via backend OCR.
+  const runOcrExtraction = async (file, useThreshold = ocrThreshold) => {
+    if (!file) return;
+    setOcrLoading(true);
+    setOcrError("");
+    setOcrStatus("Extracting ingredients from image with EasyOCR...");
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(
+        `${API_BASE_URL}/ocr?threshold=${useThreshold ? "true" : "false"}&normalize=true`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data?.detail || "OCR extraction failed.");
+      }
+
+      const normalizedList = Array.isArray(data?.normalized_ingredients)
+        ? data.normalized_ingredients
+            .map((item) => item?.normalized || item?.ocr)
+            .filter(Boolean)
+        : [];
+      const fallbackList = Array.isArray(data?.ingredients) ? data.ingredients : [];
+      const extracted = normalizedList.length > 0 ? normalizedList : fallbackList;
+
+      if (extracted.length > 0) {
+        setIngredientsText(extracted.join(", "));
+        setOcrStatus(
+          `Extracted ${extracted.length} ingredient${extracted.length === 1 ? "" : "s"} from photo. Review or edit below before analyzing.`
+        );
+      } else {
+        setOcrStatus("");
+        setOcrError(
+          "No ingredients were detected from this photo. Try enabling High-Contrast Threshold or type/paste the ingredient list below."
+        );
+      }
+    } catch (err) {
+      setOcrStatus("");
+      setOcrError(
+        err?.message ||
+          "Could not reach the OCR service. Make sure the backend is running, or enter ingredients manually below."
+      );
+    } finally {
+      setOcrLoading(false);
+    }
+  };
 
   // Stop the camera whenever the camera window is closed or the page is left.
   const stopCamera = () => {
@@ -123,6 +188,7 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
       setImagePreview(URL.createObjectURL(photoFile));
       setError("");
       stopCamera();
+      runOcrExtraction(photoFile);
     }, "image/jpeg", 0.92);
   };
 
@@ -167,6 +233,7 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
 
     setImage(file);
     setImagePreview(URL.createObjectURL(file));
+    runOcrExtraction(file);
   };
 
   // Remove selected image
@@ -177,6 +244,8 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
 
     setImage(null);
     setImagePreview("");
+    setOcrStatus("");
+    setOcrError("");
     setError("");
   };
 
@@ -194,10 +263,16 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
     event.preventDefault();
     setError("");
 
-    // Manual ingredients are required during testing
+    if (ocrLoading) {
+      setError("Please wait for OCR ingredient extraction to finish.");
+      return;
+    }
+
     if (!ingredientsText.trim()) {
       setError(
-        "Please enter the ingredient list manually for now. OCR will be integrated later."
+        image
+          ? "No ingredients were extracted yet. Re-run OCR or enter the ingredient list manually."
+          : "Please upload a product photo for OCR or enter the ingredient list manually."
       );
       return;
     }
@@ -208,6 +283,9 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
       .map((item) => item.trim())
       .filter(Boolean);
 
+    const parsedBudget =
+      maxBudget && Number(maxBudget) > 0 ? Number(maxBudget) : null;
+
     const productData = {
       productName: image
         ? "Product uploaded from photo"
@@ -215,6 +293,8 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
 
       category: category || "Not specified",
       concerns,
+      fragranceFree,
+      maxBudget: parsedBudget,
       image,
       imagePreview,
 
@@ -222,7 +302,7 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
       ingredients,
 
       analysisType: image ? "image" : "manual",
-      ocrStatus: image ? "pending" : "manual_testing",
+      ocrStatus: image ? (ocrStatus ? "extracted" : "manual_fallback") : "manual",
     };
 
     if (typeof onAnalyze === "function") {
@@ -366,10 +446,48 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
                   />
                 </div>
 
-                <div className="mt-3 flex items-center justify-center gap-2 text-sm text-[#92958b]">
-                  <ImageIcon size={16} />
-                  {image?.name}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm text-[#92958b]">
+                    <ImageIcon size={16} />
+                    {image?.name}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-[#59634f]">
+                      <input
+                        type="checkbox"
+                        checked={ocrThreshold}
+                        onChange={(e) => {
+                          const next = e.target.checked;
+                          setOcrThreshold(next);
+                          runOcrExtraction(image, next);
+                        }}
+                        className="rounded border-[#aab69e]"
+                      />
+                      High-contrast threshold
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => runOcrExtraction(image, ocrThreshold)}
+                      disabled={ocrLoading}
+                      className="rounded-lg border border-[#d9ddd1] bg-white px-3 py-1.5 text-xs font-medium text-[#59634f] transition hover:bg-[#f3f5ef] disabled:opacity-50"
+                    >
+                      {ocrLoading ? "Extracting..." : "Re-run OCR"}
+                    </button>
+                  </div>
                 </div>
+              </div>
+            )}
+
+            {ocrStatus && (
+              <div className="mt-3 rounded-xl border border-[#d6e2cd] bg-[#f3f7ef] px-4 py-3 text-sm text-[#4c6442]">
+                {ocrStatus}
+              </div>
+            )}
+
+            {ocrError && (
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                {ocrError}
               </div>
             )}
           </div>
@@ -436,35 +554,71 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
             </div>
           )}
 
-          {/* Product category */}
-          <div>
-            <label
-              htmlFor="category"
-              className="mb-2 block font-medium text-[#42483b]"
-            >
-              Product Category
-              <span className="ml-2 text-xs font-normal text-[#92958b]">
-                Optional
-              </span>
-            </label>
+          {/* Recommendation preferences (category, fragrance-free, budget) */}
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="category"
+                className="mb-2 block font-medium text-[#42483b]"
+              >
+                Product Category
+                <span className="ml-2 text-xs font-normal text-[#92958b]">
+                  Optional · filters alternatives
+                </span>
+              </label>
 
-            <select
-              id="category"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-              className="w-full rounded-xl border border-[#deded6] bg-[#fcfcfa] px-4 py-3 outline-none transition focus:border-[#718365] focus:ring-2 focus:ring-[#718365]/20"
-            >
-              <option value="">Let the system identify it</option>
+              <select
+                id="category"
+                value={category}
+                onChange={(event) => setCategory(event.target.value)}
+                className="w-full rounded-xl border border-[#deded6] bg-[#fcfcfa] px-4 py-3 outline-none transition focus:border-[#718365] focus:ring-2 focus:ring-[#718365]/20"
+              >
+                <option value="">All matching categories</option>
 
-              {productCategories.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
+                {productCategories.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="maxBudget"
+                className="mb-2 block font-medium text-[#42483b]"
+              >
+                Maximum Budget (Optional)
+              </label>
+              <input
+                id="maxBudget"
+                type="number"
+                min="1"
+                step="any"
+                value={maxBudget}
+                onChange={(event) => setMaxBudget(event.target.value)}
+                placeholder="e.g., 500"
+                className="w-full rounded-xl border border-[#deded6] bg-[#fcfcfa] px-4 py-3 outline-none transition focus:border-[#718365] focus:ring-2 focus:ring-[#718365]/20"
+              />
+              <p className="mt-1.5 text-xs text-[#92958b]">
+                Filters priced products; items without price metadata will be flagged.
+              </p>
+            </div>
           </div>
 
-          {/* Manual ingredient input - temporary testing */}
+          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#e5e5dc] bg-[#fcfcfa] px-4 py-3 text-sm text-[#42483b]">
+            <input
+              type="checkbox"
+              checked={fragranceFree}
+              onChange={(event) => setFragranceFree(event.target.checked)}
+              className="h-4 w-4 rounded border-[#aab69e]"
+            />
+            <span>
+              Prefer fragrance-free alternatives (excludes parfum/fragrance products from recommendations)
+            </span>
+          </label>
+
+          {/* Extracted or manual ingredient list */}
           <div>
             <label
               htmlFor="ingredients"
@@ -474,8 +628,7 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
             </label>
 
             <p className="mb-3 text-sm text-[#777b71]">
-              Temporary manual input for testing. Enter ingredients
-              separated by commas or new lines.
+              Automatically filled via EasyOCR when you upload a label photo, or enter/edit ingredients separated by commas or new lines.
             </p>
 
             <textarea
@@ -486,11 +639,6 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
               rows={5}
               className="w-full rounded-xl border border-[#deded6] bg-[#fcfcfa] px-4 py-3 outline-none transition focus:border-[#718365] focus:ring-2 focus:ring-[#718365]/20"
             />
-
-            <p className="mt-2 text-xs text-[#92958b]">
-              OCR will automatically extract these ingredients from
-              your product photo in a future integration.
-            </p>
           </div>
 
           {/* Skin concerns */}
@@ -540,15 +688,15 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
           <div className="border-t border-[#eeeae2] pt-6">
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#687f5b] px-6 py-3.5 font-medium text-white transition hover:bg-[#536849]"
+              disabled={ocrLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#687f5b] px-6 py-3.5 font-medium text-white transition hover:bg-[#536849] disabled:opacity-60"
             >
               <Sparkles size={19} />
-              Analyze Product
+              {ocrLoading ? "Extracting Ingredients..." : "Analyze Product"}
             </button>
 
             <p className="mt-3 text-center text-xs leading-5 text-[#92958b]">
-              Manual ingredient testing is temporarily enabled while
-              OCR integration is in progress.
+              Review OCR-extracted or manually entered ingredients above before running analysis.
             </p>
           </div>
         </form>
