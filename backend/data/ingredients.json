@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Niacinamide",
+    "aliases": ["nicotinamide", "niacinimide"],
+    "functions": ["skin barrier support", "brightening"],
+    "concerns": ["possible irritation in some individuals"],
+    "skin_types": ["oily", "combination", "dry", "normal"],
+    "avoid_tags": []
+  },
+  {
+    "name": "Salicylic Acid",
+    "aliases": ["salicilic acid", "bha"],
+    "functions": ["exfoliation", "helps unclog pores"],
+    "concerns": ["dryness", "irritation"],
+    "skin_types": ["oily", "combination", "acne-prone"],
+    "avoid_tags": []
+  },
+  {
+    "name": "Hyaluronic Acid",
+    "aliases": ["sodium hyaluronate", "hyaluronate"],
+    "functions": ["humectant", "hydration"],
+    "concerns": [],
+    "skin_types": ["all"],
+    "avoid_tags": []
+  },
+  {
+    "name": "Glycerin",
+    "aliases": ["glycerol"],
+    "functions": ["humectant", "moisturizing"],
+    "concerns": [],
+    "skin_types": ["all"],
+    "avoid_tags": []
+  },
+  {
+    "name": "Fragrance",
+    "aliases": ["parfum", "perfume", "aroma"],
+    "functions": ["fragrance"],
+    "concerns": ["potential irritation", "potential allergic reaction"],
+    "skin_types": ["all"],
+    "avoid_tags": ["fragrance"]
+  },
+  {
+    "name": "Alcohol",
+    "aliases": ["alcohol denat", "denatured alcohol", "ethanol"],
+    "functions": ["solvent", "texture"],
+    "concerns": ["may cause dryness or irritation in some individuals"],
+    "skin_types": ["all"],
+    "avoid_tags": ["alcohol"]
+  },
+  {
+    "name": "Aloe Vera",
+    "aliases": ["aloe barbadensis leaf juice", "aloe"],
+    "functions": ["skin soothing", "hydration"],
+    "concerns": ["possible sensitivity in some individuals"],
+    "skin_types": ["all"],
+    "avoid_tags": []
+  },
+  {
+    "name": "Vitamin C",
+    "aliases": ["ascorbic acid", "l ascorbic acid"],
+    "functions": ["antioxidant", "brightening"],
+    "concerns": ["possible irritation depending on formulation and concentration"],
+    "skin_types": ["all"],
+    "avoid_tags": []
+  }
+]

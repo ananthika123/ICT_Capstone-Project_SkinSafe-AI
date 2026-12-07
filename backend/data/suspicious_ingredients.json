@@ -1,0 +1,629 @@
+[
+    {
+        "ingredient_id": 4,
+        "name": "\"alt\":\"oil controlfacewash100ml\"",
+        "aliases": [],
+        "functions": [
+            "Cleanser (oil-control facial wash)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 5,
+        "name": "\"alt\":\"oil controlfacewashwebsitesecondariescard1\"",
+        "aliases": [],
+        "functions": [
+            "Cleanser/sebum-control formulation"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 6,
+        "name": "\"alt\":\"pilgrim oil free gel moisturiser (50g)\"}",
+        "aliases": [],
+        "functions": [
+            "Moisturizer (formulated product)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 7,
+        "name": "\"alt\":\"sebamed soothing massage oil (150 ml)\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient massage oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 8,
+        "name": "\"category l3\":\"face oil\"",
+        "aliases": [],
+        "functions": [
+            "Emollient/occlusive"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 9,
+        "name": "\"condition\":\"organic argan oil\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient / occlusive oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 10,
+        "name": "\"condition\":\"organic black seed (kalonji oil)\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient/antioxidant active"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 11,
+        "name": "\"condition\":\"organic castor oil\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient / occlusive"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 12,
+        "name": "\"condition\":\"organic jojoba oil\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient / occlusive"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 13,
+        "name": "\"condition\":\"organic neem oil\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient / antimicrobial botanical oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 14,
+        "name": "\"condition\":\"organic pumpkin seed oil\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient / antioxidant oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 15,
+        "name": "\"condition\":\"organic rosehip seed oil\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient / antioxidant oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 16,
+        "name": "\"condition\":\"organic sweet almond oil\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient/occlusive oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17,
+        "name": "\"condition\":\"subcategoryface oil\"}",
+        "aliases": [],
+        "functions": [
+            "Emollient/occlusive base"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 18,
+        "name": "\"featuredmedia\":{\"alt\":\"face wash for oil",
+        "aliases": [],
+        "functions": [
+            "Invalid input"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 22,
+        "name": "\"handle\":\"arata byob oil control face wash 100ml\"",
+        "aliases": [],
+        "functions": [
+            "Cleanser (oil-control face wash)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 23,
+        "name": "\"handle\":\"youthrx firm bright face oil\"",
+        "aliases": [],
+        "functions": [
+            "Facial treatment oil blend"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 25,
+        "name": "\"mpn\": \"skininspired retinol night cream refill\"",
+        "aliases": [],
+        "functions": [
+            "Vitamin A derivative (retinoid)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 26,
+        "name": "\"name\":\"bakuchiol plant retinol miracle face oil\"",
+        "aliases": [],
+        "functions": [
+            "Antioxidant retinol-alternative"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 27,
+        "name": "\"name\":\"provitamin d3 massage oil\"",
+        "aliases": [],
+        "functions": [
+            "Emollient/Provitamin precursor"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 28,
+        "name": "\"name\":\"retinol face serum\"",
+        "aliases": [],
+        "functions": [
+            "Vitamin A derivative (retinoid) — anti-aging/cell-turnover active"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 29,
+        "name": "\"name\":\"salicylic acid",
+        "aliases": [],
+        "functions": [
+            "Beta hydroxy acid (BHA) exfoliant / keratolytic"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3127,
+        "name": "basename:\"alps goodness almond hair oil\"",
+        "aliases": [],
+        "functions": [
+            "Emollient hair oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3128,
+        "name": "basename:\"alps goodness fermented rice water\"",
+        "aliases": [],
+        "functions": [
+            "Brightening/conditioning humectant"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3129,
+        "name": "basename:\"alps goodness rosemary hair oil\"",
+        "aliases": [],
+        "functions": [
+            "Hair/scalp oil (botanical)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3130,
+        "name": "basename:\"alps goodness tea tree salicylic acid",
+        "aliases": [],
+        "functions": [
+            "Acne treatment / exfoliant"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3131,
+        "name": "basename:\"aqualogica glow+ oil free moisturizer\"",
+        "aliases": [],
+        "functions": [
+            "Moisturizer (oil-free hydrator)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3132,
+        "name": "basename:\"aqualogica illuminate+ oil free moisturizer\"",
+        "aliases": [],
+        "functions": [
+            "Hydrating moisturizer"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3133,
+        "name": "basename:\"deconstruct salicylic acid oil control facewash\"",
+        "aliases": [],
+        "functions": [
+            "BHA exfoliant cleanser"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3134,
+        "name": "basename:\"dermdoc salicylic acid cleansing bar\"",
+        "aliases": [],
+        "functions": [
+            "Exfoliant / keratolytic cleanser"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3135,
+        "name": "basename:\"dermdoc salicylic acid face serum\"",
+        "aliases": [],
+        "functions": [
+            "BHA exfoliant"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3136,
+        "name": "basename:\"dermdoc salicylic acid face toner\"",
+        "aliases": [],
+        "functions": [
+            "BHA exfoliant / toner"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3137,
+        "name": "basename:\"mamaearth rice oil free face moisturizer\"",
+        "aliases": [],
+        "functions": [
+            "Moisturizer (oil-free, hydrating)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3138,
+        "name": "basename:\"mamaearth tea tree oil free moisturizer\"",
+        "aliases": [],
+        "functions": [
+            "Oil-free facial moisturizer"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3139,
+        "name": "basename:\"neutrogena oil free moisturiser spf 15\"",
+        "aliases": [],
+        "functions": [
+            "Moisturiser with sunscreen"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3140,
+        "name": "basename:\"plum green tea oil free moisturizer\"",
+        "aliases": [],
+        "functions": [
+            "Oil-free facial moisturizer"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3141,
+        "name": "basename:\"plum retinol anti aging face serum\"",
+        "aliases": [],
+        "functions": [
+            "Retinoid anti-aging serum"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3142,
+        "name": "basename:\"the derma co. retinol face serum\"",
+        "aliases": [],
+        "functions": [
+            "Retinoid (vitamin A derivative)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3143,
+        "name": "basename:\"the derma co. retinol serum\"",
+        "aliases": [],
+        "functions": [
+            "Retinoid (anti-aging/cell-turnover active)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3144,
+        "name": "basename:\"wishcare pro collagen retinol serum\"",
+        "aliases": [],
+        "functions": [
+            "Anti-aging serum (retinol + peptide)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3145,
+        "name": "basename:\"wishcare salicylic acid serum\"",
+        "aliases": [],
+        "functions": [
+            "BHA exfoliant / keratolytic"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 3922,
+        "name": "brandname:\"aroma magic\"",
+        "aliases": [],
+        "functions": [
+            "Brand/product line (not an ingredient)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 13906,
+        "name": "l3categoryname:\"hair oil\"",
+        "aliases": [],
+        "functions": [
+            "Conditioning/emollient hair treatment"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17874,
+        "name": "optiondisplayname:\" retinol\"",
+        "aliases": [],
+        "functions": [
+            "Retinoid (vitamin A derivative)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17875,
+        "name": "optiondisplayname:\" salicylic acid\"",
+        "aliases": [],
+        "functions": [
+            "Beta-hydroxy acid exfoliant | Beta-hydroxy acid exfoliant / keratolytic"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17876,
+        "name": "optiondisplayname:\"almond oil\"",
+        "aliases": [],
+        "functions": [
+            "Emollient / skin-conditioning oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17877,
+        "name": "optiondisplayname:\"argan oil & lavender\"",
+        "aliases": [],
+        "functions": [
+            "Emollient blend (moisturizing/conditioning)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17878,
+        "name": "optiondisplayname:\"fermented rice water\"",
+        "aliases": [],
+        "functions": [
+            "Brightening/conditioning humectant"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17879,
+        "name": "optiondisplayname:\"oil control face wash\"",
+        "aliases": [],
+        "functions": [
+            "Cleanser"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17880,
+        "name": "optiondisplayname:\"retinol \"",
+        "aliases": [],
+        "functions": [
+            "Vitamin A derivative / cell-turnover regulator"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17881,
+        "name": "optiondisplayname:\"retinol & bakuchi\"",
+        "aliases": [],
+        "functions": [
+            "Retinoid + plant-based retinol alternative (anti-aging/cell turnover)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17882,
+        "name": "optiondisplayname:\"retinol\"",
+        "aliases": [],
+        "functions": [
+            "Retinoid (vitamin A derivative)"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17883,
+        "name": "optiondisplayname:\"rice oil\"",
+        "aliases": [],
+        "functions": [
+            "Emollient / antioxidant"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17884,
+        "name": "optiondisplayname:\"rosemary hair oil\"",
+        "aliases": [],
+        "functions": [
+            "Hair/scalp conditioning oil"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17885,
+        "name": "optiondisplayname:\"salicylic acid \"",
+        "aliases": [],
+        "functions": [
+            "Beta hydroxy acid (BHA) exfoliant / keratolytic"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17886,
+        "name": "optiondisplayname:\"salicylic acid\"",
+        "aliases": [],
+        "functions": [
+            "Beta-hydroxy acid exfoliant / keratolytic"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    },
+    {
+        "ingredient_id": 17887,
+        "name": "optiondisplayname:\"wild berries & alpha arbutin\"",
+        "aliases": [],
+        "functions": [
+            "Skin-brightening / tyrosinase-inhibiting active blend"
+        ],
+        "concerns": [],
+        "skin_types": [],
+        "avoid_tags": []
+    }
+]

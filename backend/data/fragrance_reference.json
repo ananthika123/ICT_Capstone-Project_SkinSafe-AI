@@ -1,0 +1,48 @@
+{
+    "general_fragrance_declarations": [
+        "fragrance",
+        "parfum",
+        "perfume",
+        "perfume fragrance",
+        "parfum fragrance",
+        "fragrance parfum",
+        "aroma"
+    ],
+    "fragrance_allergen_candidates": [
+        "alpha isomethyl ionone",
+        "amyl cinnamal",
+        "benzyl alcohol",
+        "benzyl benzoate",
+        "benzyl salicylate",
+        "butylphenyl methylpropional",
+        "cinnamal",
+        "citral",
+        "citronellol",
+        "coumarin",
+        "eugenol",
+        "farnesol",
+        "geraniol",
+        "hexyl cinnamal",
+        "hydroxycitronellal",
+        "isoeugenol",
+        "limonene",
+        "linalool"
+    ],
+    "essential_oils_for_review": [
+        "frankincense essential oil",
+        "ylang ylang essential oil",
+        "lavender essential oil",
+        "tea tree essential oil",
+        "geranium essential oil",
+        "orange essential oil",
+        "saffron essential oil",
+        "spearmint essential oil",
+        "vanilla essential oil",
+        "white lily essential oil",
+        "juniper berry essential oil",
+        "moringa essential oil"
+    ],
+    "source": "SkinSafe AI SQLite ingredient database",
+    "validation_status": "Candidates require source and regulatory verification",
+    "automatic_safety_claims": false
+}

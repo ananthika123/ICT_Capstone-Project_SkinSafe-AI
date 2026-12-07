@@ -1,5 +1,8 @@
 
-from services.ingredient_matcher import match_ingredient
+from services.ingredient_matcher import (
+    match_ingredient,
+    build_ingredient_index
+)
 from services.skin_analyzer import analyze_skin_compatibility
 from services.conflict_checker import check_conflicts
 
@@ -8,12 +11,15 @@ def analyze_ingredients(extracted_ingredients, database, skin_profile):
 
     results = []
 
+    # Build the ingredient index only once
+    ingredient_index = build_ingredient_index(database)
+
     for extracted_name in extracted_ingredients:
 
         # Step 1: Match OCR ingredient with database
         match_result = match_ingredient(
             extracted_name,
-            database
+            index=ingredient_index
         )
 
         matched = match_result["matched"]
@@ -25,7 +31,7 @@ def analyze_ingredients(extracted_ingredients, database, skin_profile):
                 "input": extracted_name,
                 "matched_name": None,
                 "confidence": match_result["confidence"],
-                "status": "unknown",
+                "status": match_result["status"],
                 "message": "Ingredient could not be confidently identified",
                 "functions": [],
                 "concerns": [],
