@@ -1,8 +1,15 @@
 ﻿venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 .env
+.env.*
+backend/.env
+backend/.env.*
+frontend/.env*
 node_modules/
+frontend/dist/
 datasets/raw/
+dataset/raw/products/*.jsonl.gz
 backend/uploads/
 backend/test_images/

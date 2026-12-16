@@ -7,7 +7,9 @@ import {
   Sparkles,
   Check,
   Image as ImageIcon,
+  Search,
 } from "lucide-react";
+import { searchCatalogWithAutoWeb } from "../utils/webSearch";
 
 const skinConcernOptions = [
   "Acne",
@@ -23,23 +25,62 @@ const skinConcernOptions = [
 ];
 
 const productCategories = [
+  "Moisturizer",
   "Cleanser",
   "Serum",
-  "Moisturizer",
   "Sunscreen",
   "Toner",
   "Exfoliator",
   "Eye Cream",
   "Face Mask",
+  "Any category",
+  "All Cosmetics",
+  "Hair Care",
+  "Body Care",
+  "Bath & Shower",
+  "Lip Care",
+  "Hand & Foot Care",
+  "Makeup",
+  "Deodorant",
+  "Oral Care",
+  "Fragrance",
+  "Nail Care",
+  "Shaving",
+  "Baby Care",
+  "Kit / Set",
+  "Self-Tanner",
   "Other",
 ];
+
+function inferCategoryFromOcrText(rawText) {
+  const text = String(rawText || "").toLowerCase();
+  if (!text) return "";
+  if (/(eye cream|eye gel|eye serum|under eye|under-eye)/.test(text)) return "Eye Cream";
+  if (/(sunscreen|sunblock|sun protection|\bspf\b)/.test(text)) return "Sunscreen";
+  if (/(cleanser|face wash|facial wash|cleansing gel|cleansing foam)/.test(text)) return "Cleanser";
+  if (/(moisturizer|moisturiser|moisturizing cream|day cream|night cream|hydrating cream|face cream|lotion)/.test(text)) return "Moisturizer";
+  if (/(serum|ampoule)/.test(text)) return "Serum";
+  if (/(toner|tonic)/.test(text)) return "Toner";
+  if (/(exfoliator|exfoliating|scrub|peeling)/.test(text)) return "Exfoliator";
+  if (/(face mask|facial mask|sheet mask|clay mask)/.test(text)) return "Face Mask";
+  return "";
+}
 
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 export default function AnalyzeProduct({ onBack, onAnalyze }) {
   const [image, setImage] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [productName, setProductName] = useState("");
+  const [productSearch, setProductSearch] = useState("");
+  const [productSearchResults, setProductSearchResults] = useState([]);
+  const [productSearchMessage, setProductSearchMessage] = useState("");
+  const [productSearchLoading, setProductSearchLoading] = useState(false);
+  const [selectedCatalogProduct, setSelectedCatalogProduct] = useState(null);
   const [category, setCategory] = useState("");
+  const [categoryTouched, setCategoryTouched] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [autoCategoryInfo, setAutoCategoryInfo] = useState("");
   const [concerns, setConcerns] = useState([]);
   const [ingredientsText, setIngredientsText] = useState("");
   const [fragranceFree, setFragranceFree] = useState(false);
@@ -54,13 +95,108 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const ocrRawTextRef = useRef("");
 
-  // Extract ingredients from an uploaded or captured product label via backend OCR.
+  const predictCategoryFromBackend = async (ingredientList, rawText = "") => {
+    if (!Array.isArray(ingredientList) || ingredientList.length === 0) return;
+
+    const localMatch = inferCategoryFromOcrText(rawText);
+    if (localMatch && !categoryTouched) {
+      setCategory(localMatch);
+      setAutoCategoryInfo(`Auto-detected from label text: ${localMatch}`);
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/predict-category`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ingredients: ingredientList,
+          raw_text: rawText,
+        }),
+      });
+      if (!response.ok) return;
+      const prediction = await response.json();
+      if (prediction?.category && !categoryTouched) {
+        setCategory(prediction.category);
+        setAutoCategoryInfo(
+          prediction.confidence === "high"
+            ? `Auto-detected: ${prediction.category} (change if needed)`
+            : `Suggested guess: ${prediction.category} (verify before analyzing)`
+        );
+      }
+    } catch {
+      // Backend prediction is optional; user can still choose manually.
+    }
+  };
+
+  useEffect(() => {
+    if (categoryTouched) return undefined;
+    const parsed = ingredientsText
+      .split(/[,;\n]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (parsed.length < 3) return undefined;
+
+    const timer = setTimeout(() => {
+      predictCategoryFromBackend(parsed, ocrRawTextRef.current);
+    }, 350);
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ingredientsText, categoryTouched]);
+
+  useEffect(() => {
+    const query = productSearch.trim();
+    if (selectedCatalogProduct || query.length < 3) {
+      setProductSearchResults([]);
+      setProductSearchMessage("");
+      setProductSearchLoading(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+    const timer = setTimeout(async () => {
+      setProductSearchLoading(true);
+      setProductSearchMessage("");
+      try {
+        const res = await searchCatalogWithAutoWeb(query, {
+          signal: controller.signal,
+          onWebSearching: () => {
+            if (active) setProductSearchMessage("Not in local catalog — looking up online...");
+          },
+        });
+        if (active) {
+          setProductSearchResults(res.products);
+          setProductSearchMessage(res.message);
+        }
+      } catch (searchError) {
+        if (active && searchError?.name !== "AbortError") {
+          setProductSearchResults([]);
+          setProductSearchMessage(
+            searchError?.message || "Could not search the product catalogue."
+          );
+        }
+      } finally {
+        if (active) setProductSearchLoading(false);
+      }
+    }, 550);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [productSearch, selectedCatalogProduct]);
+
+  // Extract ingredients from an uploaded or captured product label.
   const runOcrExtraction = async (file, useThreshold = ocrThreshold) => {
     if (!file) return;
     setOcrLoading(true);
     setOcrError("");
-    setOcrStatus("Extracting ingredients from image with EasyOCR...");
+    setOcrStatus("Reading ingredients from your product photo...");
 
     try {
       const formData = new FormData();
@@ -79,30 +215,57 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
         throw new Error(data?.detail || "OCR extraction failed.");
       }
 
-      const normalizedList = Array.isArray(data?.normalized_ingredients)
+      const rawNormalized = Array.isArray(data?.normalized_ingredients)
         ? data.normalized_ingredients
-            .map((item) => item?.normalized || item?.ocr)
-            .filter(Boolean)
         : [];
+      const ingredientOnlyList = rawNormalized
+        .filter((item) => item?.is_ingredient !== false)
+        .map((item) => item?.normalized || item?.ocr)
+        .filter(Boolean);
+      const normalizedList = rawNormalized
+        .map((item) => item?.normalized || item?.ocr)
+        .filter(Boolean);
       const fallbackList = Array.isArray(data?.ingredients) ? data.ingredients : [];
-      const extracted = normalizedList.length > 0 ? normalizedList : fallbackList;
+      const extracted =
+        ingredientOnlyList.length > 0
+          ? ingredientOnlyList
+          : fallbackList.length > 0
+            ? fallbackList
+            : normalizedList;
 
       if (extracted.length > 0) {
+        ocrRawTextRef.current = data?.raw_text || "";
         setIngredientsText(extracted.join(", "));
+        if (!categoryTouched) {
+          predictCategoryFromBackend(extracted, ocrRawTextRef.current);
+        }
         setOcrStatus(
           `Extracted ${extracted.length} ingredient${extracted.length === 1 ? "" : "s"} from photo. Review or edit below before analyzing.`
+        );
+      } else if (
+        data?.raw_text &&
+        String(data.raw_text).trim() &&
+        String(data.raw_text).trim().split(/\s+/).length <= 15
+      ) {
+        ocrRawTextRef.current = String(data.raw_text).trim();
+        setIngredientsText(ocrRawTextRef.current);
+        if (!categoryTouched) {
+          predictCategoryFromBackend([ocrRawTextRef.current], ocrRawTextRef.current);
+        }
+        setOcrStatus(
+          "Extracted text from photo. Separate ingredients with commas if needed before analyzing."
         );
       } else {
         setOcrStatus("");
         setOcrError(
-          "No ingredients were detected from this photo. Try enabling High-Contrast Threshold or type/paste the ingredient list below."
+          "No ingredients were detected from this photo. Try turning on Enhance text contrast or type the ingredient list below."
         );
       }
     } catch (err) {
       setOcrStatus("");
       setOcrError(
         err?.message ||
-          "Could not reach the OCR service. Make sure the backend is running, or enter ingredients manually below."
+          "Could not read the photo right now. Make sure the backend is running, or enter ingredients manually below."
       );
     } finally {
       setOcrLoading(false);
@@ -186,6 +349,9 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
       if (imagePreview) URL.revokeObjectURL(imagePreview);
       setImage(photoFile);
       setImagePreview(URL.createObjectURL(photoFile));
+      setSelectedCatalogProduct(null);
+      setProductSearch("");
+      setProductName("");
       setError("");
       stopCamera();
       runOcrExtraction(photoFile);
@@ -233,6 +399,9 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
 
     setImage(file);
     setImagePreview(URL.createObjectURL(file));
+    setSelectedCatalogProduct(null);
+    setProductSearch("");
+    setProductName("");
     runOcrExtraction(file);
   };
 
@@ -258,21 +427,44 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
     );
   };
 
+  const selectCatalogProduct = (product) => {
+    setSelectedCatalogProduct(product);
+    setProductName(product.name);
+    setProductSearch(`${product.brand} ${product.name}`);
+    setProductSearchResults([]);
+    setProductSearchMessage("");
+    setIngredientsText(product.ingredients.join(", "));
+    setCategory(product.normalized_category);
+    setCategoryTouched(true);
+    setAutoCategoryInfo(
+      product.source === "gemini-web"
+        ? `Loaded online ingredient details for ${product.name}.`
+        : `Loaded product ingredients for ${product.name}. Verify them against the product packaging.`
+    );
+    setImage(null);
+    setImagePreview("");
+    setOcrStatus("");
+    setOcrError("");
+    setError("");
+  };
+
   // Submit product for analysis
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
 
-    if (ocrLoading) {
-      setError("Please wait for OCR ingredient extraction to finish.");
+    if (ocrLoading || analyzing) {
+      if (ocrLoading) {
+        setError("Please wait while we finish reading ingredients from your photo.");
+      }
       return;
     }
 
     if (!ingredientsText.trim()) {
       setError(
         image
-          ? "No ingredients were extracted yet. Re-run OCR or enter the ingredient list manually."
-          : "Please upload a product photo for OCR or enter the ingredient list manually."
+          ? "No ingredients were read yet. Re-scan photo or enter the ingredient list manually."
+          : "Please upload a product photo or enter the ingredient list manually."
       );
       return;
     }
@@ -283,15 +475,34 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
       .map((item) => item.trim())
       .filter(Boolean);
 
+    if (ingredients.length < 3) {
+      setError(
+        "Enter at least 3 ingredients separated by commas, or search for a catalogue product above."
+      );
+      return;
+    }
+
+    const resolvedCategory =
+      category ||
+      inferCategoryFromOcrText(ocrRawTextRef.current) ||
+      (image ? "Any category" : "");
+
+    if (!resolvedCategory) {
+      setError(
+        "Please select the product category (e.g., Moisturizer, Cleanser, Serum) so recommendations match the same type of product."
+      );
+      return;
+    }
+
     const parsedBudget =
       maxBudget && Number(maxBudget) > 0 ? Number(maxBudget) : null;
 
     const productData = {
-      productName: image
-        ? "Product uploaded from photo"
-        : "Manually entered product",
+      productName:
+        productName ||
+        (image ? "Product uploaded from photo" : "Manually entered product"),
 
-      category: category || "Not specified",
+      category: resolvedCategory || "Not specified",
       concerns,
       fragranceFree,
       maxBudget: parsedBudget,
@@ -301,26 +512,31 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
       // Ingredient array sent to backend
       ingredients,
 
-      analysisType: image ? "image" : "manual",
+      analysisType: selectedCatalogProduct ? "catalog" : image ? "image" : "manual",
       ocrStatus: image ? (ocrStatus ? "extracted" : "manual_fallback") : "manual",
     };
 
     if (typeof onAnalyze === "function") {
-      onAnalyze(productData);
+      try {
+        setAnalyzing(true);
+        await onAnalyze(productData);
+      } finally {
+        setAnalyzing(false);
+      }
     } else {
       setError("Unable to start analysis. Please try again.");
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#fbf9f6] px-4 py-8 sm:px-8">
+    <div className="min-h-screen px-4 py-8 sm:px-8">
       <div className="mx-auto max-w-4xl">
 
         {/* Back button */}
         <button
           type="button"
           onClick={onBack}
-          className="mb-6 flex items-center gap-2 rounded-lg px-3 py-2 text-[#4d5945] transition hover:bg-[#eef1e9]"
+          className="glass-surface-soft mb-6 flex items-center gap-2 rounded-xl px-3.5 py-2 text-[#4d5945] transition hover:bg-white/80"
         >
           <ArrowLeft size={18} />
           Back to Dashboard
@@ -329,12 +545,12 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
         {/* Heading */}
         <div className="mb-8">
           <div className="mb-3 flex items-center gap-2">
-            <div className="rounded-full bg-[#e8eee2] p-2">
+            <div className="glass-surface-soft rounded-full p-2">
               <Sparkles size={20} className="text-[#617a55]" />
             </div>
 
             <span className="text-sm font-medium text-[#718365]">
-              SkinGuide AI
+              SkinSafe AI
             </span>
           </div>
 
@@ -343,15 +559,13 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
           </h1>
 
           <p className="mt-3 max-w-2xl leading-7 text-[#74776d]">
-            Upload a photo of your skincare product. SkinGuide AI is
-            designed to extract ingredients from the product label
-            and analyze them based on your skin profile.
+            Upload a photo of your skincare product or enter its ingredients to check compatibility with your skin profile.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-7 rounded-2xl border border-[#e8e5dd] bg-white p-5 shadow-sm sm:p-8"
+          className="glass-surface space-y-7 rounded-3xl p-5 sm:p-8"
         >
 
           {/* Photo upload section */}
@@ -464,7 +678,7 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
                         }}
                         className="rounded border-[#aab69e]"
                       />
-                      High-contrast threshold
+                      Enhance text contrast
                     </label>
                     <button
                       type="button"
@@ -472,7 +686,7 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
                       disabled={ocrLoading}
                       className="rounded-lg border border-[#d9ddd1] bg-white px-3 py-1.5 text-xs font-medium text-[#59634f] transition hover:bg-[#f3f5ef] disabled:opacity-50"
                     >
-                      {ocrLoading ? "Extracting..." : "Re-run OCR"}
+                      {ocrLoading ? "Reading..." : "Re-scan photo"}
                     </button>
                   </div>
                 </div>
@@ -554,6 +768,87 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
             </div>
           )}
 
+          <div className="rounded-xl border border-[#e5e5dc] bg-[#fcfcfa] p-4">
+            <label
+              htmlFor="productSearch"
+              className="mb-2 block font-medium text-[#42483b]"
+            >
+              Search product by name (optional)
+            </label>
+            <div className="relative">
+              <Search
+                size={18}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#92958b]"
+              />
+              <input
+                id="productSearch"
+                type="search"
+                value={productSearch}
+                onChange={(event) => {
+                  setProductSearch(event.target.value);
+                  setSelectedCatalogProduct(null);
+                  setProductName("");
+                }}
+                placeholder="e.g., Minimalist niacinamide serum"
+                autoComplete="off"
+                aria-controls="productSearchResults"
+                aria-expanded={productSearchResults.length > 0}
+                className="w-full rounded-xl border border-[#deded6] bg-white py-3 pl-10 pr-4 outline-none transition focus:border-[#718365] focus:ring-2 focus:ring-[#718365]/20"
+              />
+            </div>
+            <p className="mt-1.5 text-xs text-[#92958b]">
+              Select a match to load its catalogue ingredient list. If it is not listed, enter the ingredients manually below.
+            </p>
+            {productSearchLoading && (
+              <p className="mt-2 text-sm text-[#718365]" role="status">
+                Searching product catalogue...
+              </p>
+            )}
+            {productSearchMessage && (
+              <p className="mt-2 text-sm text-[#536849]" role="status">
+                {productSearchMessage}
+              </p>
+            )}
+            {productSearchResults.length > 0 && (
+              <ul
+                id="productSearchResults"
+                className="mt-3 max-h-64 space-y-2 overflow-y-auto"
+                role="listbox"
+                aria-label="Product matches"
+              >
+                {productSearchResults.map((product) => (
+                  <li key={product.id}>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      onClick={() => selectCatalogProduct(product)}
+                      className="w-full rounded-lg border border-[#e5e5dc] bg-white px-3 py-2 text-left transition hover:border-[#aab69e] hover:bg-[#f3f5ef]"
+                    >
+                      <span className="flex items-center justify-between gap-2 font-medium text-[#42483b]">
+                        <span>{product.name}</span>
+                        {product.source === "gemini-web" && (
+                          <span className="rounded-full bg-[#edf2e8] px-2 py-0.5 text-[10px] font-semibold text-[#3f5937]">
+                            Web result
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-[#777b71]">
+                        {product.brand} · {product.normalized_category}
+                        {typeof product.price === "number" ? ` · ₹${product.price}` : ""}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {selectedCatalogProduct && (
+              <p className="mt-2 text-sm font-medium text-[#5d754f]" role="status">
+                Selected: {selectedCatalogProduct.name}
+              </p>
+            )}
+          </div>
+
           {/* Recommendation preferences (category, fragrance-free, budget) */}
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
@@ -563,17 +858,22 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
               >
                 Product Category
                 <span className="ml-2 text-xs font-normal text-[#92958b]">
-                  Optional · filters alternatives
+                  Matches alternatives to this product type
                 </span>
               </label>
 
               <select
                 id="category"
                 value={category}
-                onChange={(event) => setCategory(event.target.value)}
+                onChange={(event) => {
+                  setCategory(event.target.value);
+                  setCategoryTouched(true);
+                  setAutoCategoryInfo("");
+                }}
+                required
                 className="w-full rounded-xl border border-[#deded6] bg-[#fcfcfa] px-4 py-3 outline-none transition focus:border-[#718365] focus:ring-2 focus:ring-[#718365]/20"
               >
-                <option value="">All matching categories</option>
+                <option value="">Select product category...</option>
 
                 {productCategories.map((item) => (
                   <option key={item} value={item}>
@@ -581,6 +881,12 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
                   </option>
                 ))}
               </select>
+
+              {autoCategoryInfo && (
+                <p className="mt-1.5 text-xs text-[#5d754f]">
+                  {autoCategoryInfo}
+                </p>
+              )}
             </div>
 
             <div>
@@ -588,7 +894,7 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
                 htmlFor="maxBudget"
                 className="mb-2 block font-medium text-[#42483b]"
               >
-                Maximum Budget (Optional)
+                Maximum Budget (₹, Optional)
               </label>
               <input
                 id="maxBudget"
@@ -597,11 +903,11 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
                 step="any"
                 value={maxBudget}
                 onChange={(event) => setMaxBudget(event.target.value)}
-                placeholder="e.g., 500"
+                placeholder="e.g., 2500"
                 className="w-full rounded-xl border border-[#deded6] bg-[#fcfcfa] px-4 py-3 outline-none transition focus:border-[#718365] focus:ring-2 focus:ring-[#718365]/20"
               />
               <p className="mt-1.5 text-xs text-[#92958b]">
-                Filters priced products; items without price metadata will be flagged.
+                Filters priced products to stay within your ₹ budget.
               </p>
             </div>
           </div>
@@ -628,13 +934,16 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
             </label>
 
             <p className="mb-3 text-sm text-[#777b71]">
-              Automatically filled via EasyOCR when you upload a label photo, or enter/edit ingredients separated by commas or new lines.
+              Automatically filled when you upload a label photo, or enter and edit ingredients separated by commas or new lines.
             </p>
 
             <textarea
               id="ingredients"
               value={ingredientsText}
-              onChange={(event) => setIngredientsText(event.target.value)}
+              onChange={(event) => {
+                ocrRawTextRef.current = "";
+                setIngredientsText(event.target.value);
+              }}
               placeholder="Example: Water, Niacinamide, Glycerin, Fragrance"
               rows={5}
               className="w-full rounded-xl border border-[#deded6] bg-[#fcfcfa] px-4 py-3 outline-none transition focus:border-[#718365] focus:ring-2 focus:ring-[#718365]/20"
@@ -688,29 +997,32 @@ export default function AnalyzeProduct({ onBack, onAnalyze }) {
           <div className="border-t border-[#eeeae2] pt-6">
             <button
               type="submit"
-              disabled={ocrLoading}
+              disabled={ocrLoading || analyzing}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#687f5b] px-6 py-3.5 font-medium text-white transition hover:bg-[#536849] disabled:opacity-60"
             >
               <Sparkles size={19} />
-              {ocrLoading ? "Extracting Ingredients..." : "Analyze Product"}
+              {ocrLoading
+                ? "Extracting Ingredients..."
+                : analyzing
+                  ? "Analyzing Product..."
+                  : "Analyze Product"}
             </button>
 
             <p className="mt-3 text-center text-xs leading-5 text-[#92958b]">
-              Review OCR-extracted or manually entered ingredients above before running analysis.
+              Check the ingredient list above before running your analysis.
             </p>
           </div>
         </form>
 
         {/* Project information */}
-        <div className="mt-6 rounded-2xl border border-[#e4dfd2] bg-[#f5f2e9] p-5">
+        <div className="glass-surface mt-6 rounded-2xl p-5">
           <h3 className="mb-2 font-semibold text-[#5f5747]">
-            Our photo-based analysis workflow
+            How your analysis works
           </h3>
 
           <p className="text-sm leading-6 text-[#777063]">
-            Product photo → OCR ingredient extraction → Ingredient
-            database matching → Skin profile comparison →
-            Personalized analysis and recommendations.
+            Product photo → Read label ingredients → Match against your skin profile →
+            Personalized insights and safer product recommendations.
           </p>
         </div>
       </div>

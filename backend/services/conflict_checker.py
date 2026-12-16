@@ -1,52 +1,41 @@
 
+from services.allergen_components import (
+    extract_ingredient_components,
+    match_user_terms_against_ingredient,
+    normalize_token,
+)
+
+
 def normalize_name(name):
-    return name.lower().strip().replace("-", " ")
+    return normalize_token(name)
 
 
 def check_conflicts(ingredient, skin_profile):
+    """Check direct, alias, and hidden component-level allergy and avoid-list conflicts."""
+    allergies = list(skin_profile.get("allergies", []) or [])
+    if skin_profile.get("fragrance_free"):
+        allergies = allergies + ["fragrance"]
 
-    allergies = [
-        normalize_name(item)
-        for item in skin_profile.get("allergies", [])
-    ]
+    avoid_list = list(
+        skin_profile.get("avoid_list", [])
+        or skin_profile.get("avoid_ingredients", [])
+        or []
+    )
 
-    avoid_list = [
-        normalize_name(item)
-        for item in skin_profile.get("avoid_list", [])
-    ]
+    allergy_matches, allergy_reasons = match_user_terms_against_ingredient(
+        allergies, ingredient
+    )
+    avoid_matches, avoid_reasons = match_user_terms_against_ingredient(
+        avoid_list, ingredient
+    )
 
-    ingredient_name = normalize_name(ingredient["name"])
-
-    aliases = [
-        normalize_name(alias)
-        for alias in ingredient.get("aliases", [])
-    ]
-
-    avoid_tags = [
-        normalize_name(tag)
-        for tag in ingredient.get("avoid_tags", [])
-    ]
-
-    # Names that represent this ingredient
-    possible_names = [ingredient_name] + aliases
-
-    # Check allergies
-    allergy_matches = [
-        allergy
-        for allergy in allergies
-        if allergy in possible_names or allergy in avoid_tags
-    ]
-
-    # Check user's avoid-list
-    avoid_matches = [
-        item
-        for item in avoid_list
-        if item in possible_names or item in avoid_tags
-    ]
+    component_info = extract_ingredient_components(ingredient)
 
     return {
         "allergy_conflict": len(allergy_matches) > 0,
         "avoid_list_conflict": len(avoid_matches) > 0,
         "allergy_matches": allergy_matches,
-        "avoid_list_matches": avoid_matches
+        "avoid_list_matches": avoid_matches,
+        "conflict_reasons": list(dict.fromkeys(allergy_reasons + avoid_reasons)),
+        "hidden_components": sorted(component_info["components"]),
     }

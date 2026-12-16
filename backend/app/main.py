@@ -77,6 +77,24 @@ async def upload(file: UploadFile = File(...)):
     }
 
 
+def _build_ocr_response(raw, cleaned, threshold, normalize, image_id=None):
+    """Assemble the /ocr payload and prefer verified ingredients when available."""
+    response = {
+        "threshold": threshold,
+        "raw_text": raw,
+        "ingredients": cleaned,
+    }
+    if image_id is not None:
+        response["image_id"] = image_id
+    if normalize:
+        normalized = normalize_with_dataset(cleaned)
+        response["normalized_ingredients"] = normalized
+        ing_only = [item["normalized"] for item in normalized if item.get("is_ingredient")]
+        if ing_only:
+            response["ingredients"] = ing_only
+    return response
+
+
 @app.post("/ocr/{image_id}")
 def run_ocr(image_id: str, threshold: bool = False, normalize: bool = True):
     path = UPLOAD_DIR / Path(image_id).name
@@ -85,15 +103,7 @@ def run_ocr(image_id: str, threshold: bool = False, normalize: bool = True):
     img = preprocess(path, use_threshold=threshold)
     raw = extract_text(img)
     cleaned = clean_ingredients(raw)
-    response = {
-        "image_id": path.name,
-        "threshold": threshold,
-        "raw_text": raw,
-        "ingredients": cleaned,
-    }
-    if normalize:
-        response["normalized_ingredients"] = normalize_with_dataset(cleaned)
-    return response
+    return _build_ocr_response(raw, cleaned, threshold, normalize, image_id=path.name)
 
 
 @app.post("/ocr")
@@ -102,11 +112,4 @@ async def upload_and_ocr(file: UploadFile = File(...), threshold: bool = False, 
     img = preprocess_bytes(data, use_threshold=threshold)
     raw = extract_text(img)
     cleaned = clean_ingredients(raw)
-    response = {
-        "threshold": threshold,
-        "raw_text": raw,
-        "ingredients": cleaned,
-    }
-    if normalize:
-        response["normalized_ingredients"] = normalize_with_dataset(cleaned)
-    return response
+    return _build_ocr_response(raw, cleaned, threshold, normalize)

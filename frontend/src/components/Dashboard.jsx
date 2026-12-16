@@ -15,9 +15,37 @@ import {
   History,
   Pencil,
   Trash2,
+  ShoppingBag,
+  Sun,
+  ArrowLeftRight,
 } from "lucide-react";
 
-function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
+const ANALYSIS_RETENTION_DAYS = 30;
+const ANALYSIS_RETENTION_MS = ANALYSIS_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+
+function isWithinRetention(dateValue, now = Date.now()) {
+  if (!dateValue) return false;
+  const parsed = new Date(dateValue).getTime();
+  if (Number.isNaN(parsed)) return false;
+  return now - parsed <= ANALYSIS_RETENTION_MS;
+}
+
+function pruneLocalAnalysisHistory() {
+  const savedHistory = JSON.parse(
+    localStorage.getItem("analysisHistory") || "[]"
+  );
+  if (!Array.isArray(savedHistory)) return [];
+  const now = Date.now();
+  const retained = savedHistory.filter((item) =>
+    isWithinRetention(item?.date || item?.created_at, now)
+  );
+  if (retained.length !== savedHistory.length) {
+    localStorage.setItem("analysisHistory", JSON.stringify(retained));
+  }
+  return retained;
+}
+
+function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory, onShop, onRoutine, onCompare, routineCount = 0 }) {
   const profile = JSON.parse(
     localStorage.getItem("skinProfile") || "{}"
   );
@@ -25,12 +53,32 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
   const [history, setHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState(null);
+  const [historyError, setHistoryError] = useState("");
+  const [showAllHistory, setShowAllHistory] = useState(false);
+
+  const getHistoryKey = (item, fallbackIndex = 0) =>
+    item?.id !== undefined && item?.id !== null
+      ? `${item.source || "item"}-${String(item.id)}`
+      : `${item?.source || "local"}-${item?.date || item?.created_at || "unknown"}-${item?.productName || "product"}-${fallbackIndex}`;
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadHistory() {
       try {
+        if (!supabase) {
+          const retainedHistory = pruneLocalAnalysisHistory().map((item, idx) => ({
+            ...item,
+            id: item.id ?? `local-${item.date || item.created_at || idx}-${idx}`,
+            source: "local",
+          }));
+          if (isMounted) {
+            setHistory(retainedHistory);
+          }
+          return;
+        }
+
         const {
           data: { user },
           error: userError,
@@ -38,12 +86,27 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
 
         if (userError) throw userError;
 
-        // Signed-in users: load only their own history from Supabase.
+        // Signed-in users: delete analyses older than 30 days, then load remaining history.
         if (user) {
+          const cutoffIso = new Date(
+            Date.now() - ANALYSIS_RETENTION_MS
+          ).toISOString();
+
+          const { error: cleanupError } = await supabase
+            .from("analysis_history")
+            .delete()
+            .eq("user_id", user.id)
+            .lt("created_at", cutoffIso);
+
+          if (cleanupError) {
+            console.error("Could not prune expired analysis history:", cleanupError);
+          }
+
           const { data, error } = await supabase
             .from("analysis_history")
             .select("id, product_name, category, ingredients, concerns, analysis_result, created_at")
             .eq("user_id", user.id)
+            .gte("created_at", cutoffIso)
             .order("created_at", { ascending: false });
 
           if (error) throw error;
@@ -58,30 +121,35 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
                 concerns: item.concerns || [],
                 analysisResult: item.analysis_result || {},
                 date: item.created_at,
+                source: "supabase",
               }))
             );
           }
         } else {
-          // Guest users: keep using browser storage.
-          const savedHistory = JSON.parse(
-            localStorage.getItem("analysisHistory") || "[]"
-          );
+          // Guest users: keep using browser storage and prune entries older than 30 days.
+          const retainedHistory = pruneLocalAnalysisHistory().map((item, idx) => ({
+            ...item,
+            id: item.id ?? `local-${item.date || item.created_at || idx}-${idx}`,
+            source: "local",
+          }));
 
           if (isMounted) {
-            setHistory(Array.isArray(savedHistory) ? savedHistory : []);
+            setHistory(retainedHistory);
           }
         }
       } catch (error) {
         console.error("Could not load analysis history:", error);
 
-        // If Supabase cannot be reached, show local history as a fallback.
+        // If Supabase cannot be reached, show local history (pruned to 30 days) as a fallback.
         try {
-          const savedHistory = JSON.parse(
-            localStorage.getItem("analysisHistory") || "[]"
-          );
+          const retainedHistory = pruneLocalAnalysisHistory().map((item, idx) => ({
+            ...item,
+            id: item.id ?? `local-${item.date || item.created_at || idx}-${idx}`,
+            source: "local",
+          }));
 
           if (isMounted) {
-            setHistory(Array.isArray(savedHistory) ? savedHistory : []);
+            setHistory(retainedHistory);
           }
         } catch {
           if (isMounted) setHistory([]);
@@ -100,62 +168,80 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
 
   const concerns = profile.concerns || [];
 
-  async function handleDeleteHistory(item) {
-    const productName = item.productName || "this analysis";
-    const confirmed = window.confirm(
-      `Are you sure you want to delete the analysis for ${productName}? This cannot be undone.`
+  function removeFromLocalHistory(item) {
+    const savedHistory = JSON.parse(
+      localStorage.getItem("analysisHistory") || "[]"
     );
+    if (!Array.isArray(savedHistory)) return;
+    const updatedHistory = savedHistory.filter((savedItem) => {
+      if (item.id !== undefined && item.id !== null && savedItem?.id !== undefined && savedItem?.id !== null) {
+        return String(savedItem.id) !== String(item.id);
+      }
+      return !(
+        (savedItem?.date || savedItem?.created_at) === item.date &&
+        (savedItem?.productName || savedItem?.product_name) === item.productName
+      );
+    });
+    localStorage.setItem("analysisHistory", JSON.stringify(updatedHistory));
+  }
 
-    if (!confirmed) return;
-
-    setDeletingId(item.id);
+  async function handleDeleteHistory(item, itemKey) {
+    setHistoryError("");
+    setDeletingId(itemKey);
 
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+      let user = null;
+      if (supabase && item.source !== "local") {
+        const {
+          data: { user: authUser },
+          error: userError,
+        } = await supabase.auth.getUser();
 
-      if (userError) throw userError;
+        if (userError) throw userError;
+        user = authUser;
+      }
 
-      if (user) {
-        const { error } = await supabase
+      if (user && supabase && item.source !== "local") {
+        const { data: deletedRows, error } = await supabase
           .from("analysis_history")
           .delete()
           .eq("id", item.id)
-          .eq("user_id", user.id);
+          .eq("user_id", user.id)
+          .select("id");
 
         if (error) throw error;
+        if (!deletedRows || deletedRows.length === 0) {
+          throw new Error(
+            "Database permission prevented deletion (no matching row was deleted). Check Supabase DELETE policy on analysis_history."
+          );
+        }
       } else {
-        const savedHistory = JSON.parse(
-          localStorage.getItem("analysisHistory") || "[]"
-        );
-        const updatedHistory = savedHistory.filter(
-          (savedItem) => savedItem.id !== item.id
-        );
-        localStorage.setItem("analysisHistory", JSON.stringify(updatedHistory));
+        removeFromLocalHistory(item);
       }
 
       setHistory((currentHistory) =>
-        currentHistory.filter((savedItem) => savedItem.id !== item.id)
+        currentHistory.filter((savedItem, idx) => getHistoryKey(savedItem, idx) !== itemKey)
       );
+      setConfirmDeleteKey(null);
     } catch (error) {
       console.error("Could not delete analysis history:", error);
-      window.alert("Could not delete this analysis. Please try again.");
+      setHistoryError(
+        error?.message || "Could not delete this analysis. Please try again."
+      );
     } finally {
       setDeletingId(null);
     }
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f3eb] text-[#263e30]">
+    <main className="min-h-screen text-[#263e30]">
 
       {/* Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[#e5e5da] bg-[#fffefa]/95 backdrop-blur-lg">
+      <header className="sticky top-0 z-40 border-b border-white/60 bg-[#fffefa]/60 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
 
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#244b38] text-white">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#244b38] text-white shadow-sm">
               <Leaf size={23} />
             </span>
             <div>
@@ -166,13 +252,33 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
             </div>
           </div>
 
-          <button
-            onClick={onEditProfile}
-            className="flex items-center gap-2 rounded-full border border-[#dce4d8] px-4 py-2.5 text-sm font-semibold text-[#45634a] transition hover:bg-[#edf2e9]"
-          >
-            <Pencil size={15} />
-            <span className="hidden sm:inline">Edit Profile</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            {onRoutine && (
+              <button
+                onClick={onRoutine}
+                className="glass-surface-soft flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-[#244b38] transition hover:bg-white/80"
+              >
+                <Sun size={15} />
+                <span>My Routine{routineCount > 0 ? ` (${routineCount})` : ""}</span>
+              </button>
+            )}
+            {onShop && (
+              <button
+                onClick={onShop}
+                className="glass-surface-soft flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-[#244b38] transition hover:bg-white/80"
+              >
+                <ShoppingBag size={15} />
+                <span>Shop</span>
+              </button>
+            )}
+            <button
+              onClick={onEditProfile}
+              className="glass-surface-soft flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-[#45634a] transition hover:bg-white/80"
+            >
+              <Pencil size={15} />
+              <span className="hidden sm:inline">Edit Profile</span>
+            </button>
+          </div>
 
         </div>
       </header>
@@ -197,11 +303,13 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
         </section>
 
         {/* Main Analysis Banner */}
-        <section className="mb-9 grid overflow-hidden rounded-[2rem] bg-[#244b38] md:grid-cols-2">
+        <section className="relative mb-9 grid overflow-hidden rounded-[2rem] border border-white/20 bg-gradient-to-br from-[#183b2d] via-[#1f4736] to-[#244b38] shadow-xl md:grid-cols-2">
 
-          <div className="flex flex-col justify-center p-7 text-white sm:p-10 lg:p-12">
+          <div className="pointer-events-none absolute -left-12 -top-12 h-56 w-56 rounded-full bg-[#a8c69f]/20 blur-3xl" />
 
-            <span className="mb-5 flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-[#dce8d7]">
+          <div className="relative flex flex-col justify-center p-7 text-white sm:p-10 lg:p-12">
+
+            <span className="glass-dark mb-5 flex w-fit items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#dce8d7]">
               <Sparkles size={15} />
               PERSONALIZED SKINCARE
             </span>
@@ -218,10 +326,10 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
 
             <button
               onClick={onAnalyze}
-              className="mt-7 flex w-fit items-center gap-3 rounded-full bg-[#e4ebdc] px-6 py-4 font-semibold text-[#244b38] transition hover:bg-white"
+              className="mt-7 flex w-fit items-center gap-3 rounded-full bg-[#e4ebdc]/90 px-6 py-4 font-semibold text-[#244b38] shadow-lg backdrop-blur-md transition hover:bg-white"
             >
               <ScanLine size={19} />
-              Analyze a product
+              Analyze Product
               <ArrowRight size={17} />
             </button>
 
@@ -233,7 +341,7 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
               alt="Natural skincare ingredients"
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#244b38]/30 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#244b38]/40 to-transparent" />
           </div>
 
         </section>
@@ -252,39 +360,39 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
             <button
-              onClick={onAnalyze}
-              className="group rounded-3xl border border-[#e6e5da] bg-[#fffefa] p-6 text-left transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e8eee4] text-[#476b4d]">
-                <ScanLine size={23} />
-              </span>
-              <h4 className="font-semibold text-lg">Product Scanner</h4>
-              <p className="mt-2 text-sm leading-6 text-[#7a877b]">
-                Upload a product image or enter its ingredients for analysis.
-              </p>
-              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#476b4d]">
-                Start scanning <ArrowRight size={16} />
-              </span>
-            </button>
-
-            <button
               onClick={onProfile}
-              className="group rounded-3xl border border-[#e6e5da] bg-[#fffefa] p-6 text-left transition hover:-translate-y-1 hover:shadow-lg"
+              className="glass-surface group rounded-3xl p-6 text-left transition hover:-translate-y-1 hover:shadow-xl"
             >
-              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1eadd] text-[#927453]">
+              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#f1eadd]/80 text-[#927453] backdrop-blur-md">
                 <UserRound size={23} />
               </span>
-              <h4 className="font-semibold text-lg">My Skin Profile</h4>
+              <h4 className="font-semibold text-lg">Build My Skin Profile</h4>
               <p className="mt-2 text-sm leading-6 text-[#7a877b]">
                 View your skin type, sensitivity and saved preferences.
               </p>
               <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#476b4d]">
-                View profile <ArrowRight size={16} />
+                Build My Skin Profile <ArrowRight size={16} />
               </span>
             </button>
 
-            <div className="rounded-3xl border border-[#e6e5da] bg-[#fffefa] p-6">
-              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e8eee4] text-[#476b4d]">
+            <button
+              onClick={onCompare}
+              className="glass-surface group rounded-3xl p-6 text-left transition hover:-translate-y-1 hover:shadow-xl"
+            >
+              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e8eee4]/80 text-[#244b38] backdrop-blur-md">
+                <ArrowLeftRight size={23} />
+              </span>
+              <h4 className="font-semibold text-lg">Compare Products</h4>
+              <p className="mt-2 text-sm leading-6 text-[#7a877b]">
+                Search two products and compare safety, actives, price and Gemini insights.
+              </p>
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#476b4d]">
+                Compare Products <ArrowRight size={16} />
+              </span>
+            </button>
+
+            <div className="glass-surface rounded-3xl p-6 sm:col-span-2 lg:col-span-1">
+              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e8eee4]/80 text-[#476b4d] backdrop-blur-md">
                 <History size={23} />
               </span>
               <h4 className="font-semibold text-lg">Analysis History</h4>
@@ -300,7 +408,7 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
         </section>
 
         {/* Skin Profile Summary */}
-        <section className="mb-10 rounded-[2rem] border border-[#e6e5da] bg-[#fffefa] p-6 sm:p-8">
+        <section className="glass-surface mb-10 rounded-[2rem] p-6 sm:p-8">
 
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
@@ -314,7 +422,7 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
 
             <button
               onClick={onEditProfile}
-              className="rounded-full bg-[#e8eee4] p-3 text-[#476b4d] hover:bg-[#dce8d7]"
+              className="glass-surface-soft rounded-full p-3 text-[#476b4d] transition hover:bg-white/80"
               aria-label="Edit skin profile"
             >
               <Pencil size={17} />
@@ -323,7 +431,7 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
-            <div className="rounded-2xl bg-[#f5f6ef] p-5">
+            <div className="glass-surface-soft rounded-2xl p-5">
               <Droplets className="mb-3 text-[#58745a]" size={22} />
               <p className="text-sm text-[#849084]">Skin type</p>
               <p className="mt-1 font-semibold">
@@ -331,7 +439,7 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-[#f5f6ef] p-5">
+            <div className="glass-surface-soft rounded-2xl p-5">
               <Heart className="mb-3 text-[#58745a]" size={22} />
               <p className="text-sm text-[#849084]">Sensitivity</p>
               <p className="mt-1 font-semibold">
@@ -339,7 +447,7 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-[#f5f6ef] p-5">
+            <div className="glass-surface-soft rounded-2xl p-5">
               <ShieldCheck className="mb-3 text-[#58745a]" size={22} />
               <p className="text-sm text-[#849084]">Allergies / Avoid</p>
               <p className="mt-1 break-words font-semibold">
@@ -359,7 +467,7 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
                 concerns.map((concern) => (
                   <span
                     key={concern}
-                    className="rounded-full bg-[#e8eee4] px-4 py-2 text-xs font-medium text-[#476b4d]"
+                    className="rounded-full border border-white/60 bg-[#e8eee4]/75 px-4 py-2 text-xs font-medium text-[#476b4d] backdrop-blur-md"
                   >
                     {concern}
                   </span>
@@ -384,20 +492,41 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
               <h3 className="mt-2 font-serif text-2xl">
                 Recent analyses
               </h3>
+              <p className="mt-1 text-xs text-[#849084]">
+                Saved analyses are automatically deleted after 30 days.
+              </p>
             </div>
             <Clock className="text-[#789075]" size={23} />
           </div>
 
+          {historyError && (
+            <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#e3c6c0] bg-[#fdf3f1] px-4 py-3 text-sm text-[#8a4136]">
+              <span>{historyError}</span>
+              <button
+                type="button"
+                onClick={() => setHistoryError("")}
+                className="shrink-0 text-xs font-semibold underline"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
           {historyLoading ? (
-            <div className="rounded-3xl border border-[#e6e5da] bg-[#fffefa] px-6 py-8 text-center text-sm text-[#849084]">
+            <div className="glass-surface rounded-3xl px-6 py-8 text-center text-sm text-[#849084]">
               Loading your analysis history...
             </div>
           ) : history.length > 0 ? (
             <div className="space-y-3">
-              {history.slice(0, 4).map((item) => (
+              {(showAllHistory ? history : history.slice(0, 4)).map((item, idx) => {
+                const itemKey = getHistoryKey(item, idx);
+                const isConfirming = confirmDeleteKey === itemKey;
+                const isDeleting = deletingId === itemKey;
+
+                return (
                 <div
-                  key={item.id}
-                  className="flex items-center gap-2 rounded-2xl border border-[#e6e5da] bg-[#fffefa] p-3 transition hover:border-[#9eaf98] hover:shadow-sm"
+                  key={itemKey}
+                  className="glass-surface flex flex-wrap items-center gap-2 rounded-2xl p-3 transition hover:border-[#9eaf98] hover:shadow-md"
                 >
                   <button
                     type="button"
@@ -425,41 +554,74 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
                     </span>
                   </button>
 
+                  {isConfirming ? (
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteHistory(item, itemKey)}
+                        disabled={isDeleting}
+                        className="rounded-lg bg-[#9b3d32] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#7d2e25] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isDeleting ? "Deleting..." : "Confirm"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteKey(null)}
+                        disabled={isDeleting}
+                        className="rounded-lg border border-[#d6ddd1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#526452] transition hover:bg-[#f3f5ef] disabled:opacity-50"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHistoryError("");
+                        setConfirmDeleteKey(itemKey);
+                      }}
+                      disabled={isDeleting}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#9b6259] transition hover:bg-[#f8ece9] disabled:cursor-not-allowed disabled:opacity-50"
+                      aria-label={`Delete analysis for ${item.productName || "Unnamed Product"}`}
+                      title="Delete analysis"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  )}
+                </div>
+                );
+              })}
+
+              {history.length > 4 && (
+                <div className="pt-1 text-center">
                   <button
                     type="button"
-                    onClick={() => handleDeleteHistory(item)}
-                    disabled={deletingId === item.id}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#9b6259] transition hover:bg-[#f8ece9] disabled:cursor-not-allowed disabled:opacity-50"
-                    aria-label={`Delete analysis for ${item.productName || "Unnamed Product"}`}
-                    title="Delete analysis"
+                    onClick={() => setShowAllHistory((prev) => !prev)}
+                    className="glass-surface-soft rounded-full px-4 py-2 text-xs font-semibold text-[#476b4d] transition hover:bg-white/80"
                   >
-                    <Trash2 size={18} />
+                    {showAllHistory
+                      ? "Show fewer analyses"
+                      : `View all ${history.length} analyses`}
                   </button>
                 </div>
-              ))}
+              )}
             </div>
           ) : (
-            <div className="rounded-3xl border border-dashed border-[#cbd6c5] bg-[#fffefa] px-6 py-10 text-center">
+            <div className="glass-surface rounded-3xl border-dashed border-[#cbd6c5] px-6 py-10 text-center">
               <FlaskConical className="mx-auto mb-4 text-[#789075]" size={32} />
               <h4 className="font-semibold">Your history starts here</h4>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#849084]">
                 Your previous product analyses will appear here.
-                Start by analysing your first skincare product.
+                Use Analyze Product above to check your first skincare product.
               </p>
-              <button
-                onClick={onAnalyze}
-                className="mt-5 rounded-full bg-[#244b38] px-6 py-3 text-sm font-semibold text-white hover:bg-[#173827]"
-              >
-                Analyze your first product
-              </button>
             </div>
           )}
         </section>
 
         {/* Bottom Information */}
-        <section className="rounded-3xl bg-[#e8eee4] p-6 sm:p-8">
+        <section className="glass-surface rounded-3xl bg-[#e8eee4]/60 p-6 sm:p-8">
           <div className="flex items-start gap-4">
-            <span className="rounded-2xl bg-white p-3 text-[#476b4d]">
+            <span className="glass-surface-soft rounded-2xl p-3 text-[#476b4d]">
               <ShieldCheck size={24} />
             </span>
             <div>
@@ -476,7 +638,7 @@ function Dashboard({ onAnalyze, onProfile, onEditProfile, onOpenHistory }) {
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-[#e5e5da] bg-[#fffefa] px-5 py-6">
+      <footer className="border-t border-white/60 bg-[#fffefa]/60 px-5 py-6 backdrop-blur-xl">
         <p className="text-center text-xs text-[#849084]">
           © 2026 SkinSafe AI · Skincare ingredient intelligence
         </p>

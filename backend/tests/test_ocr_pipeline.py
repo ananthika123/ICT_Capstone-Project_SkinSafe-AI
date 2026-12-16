@@ -159,6 +159,71 @@ def test_normalize_with_member1_dataset():
     assert res[3]["confidence"] == 0.0
 
 
+def test_clean_and_normalize_strips_garbled_packaging_and_fixes_typos():
+    raw = (
+        "INGREDIENTS: alog vera juice, salicylic acid, cica extract, creen tea extract, "
+        "forexternal use only store ina cool dryflee face met maqe india adoress of the"
+    )
+    cleaned = clean_ingredients(raw)
+    assert cleaned == [
+        "alog vera juice",
+        "salicylic acid",
+        "cica extract",
+        "creen tea extract",
+    ]
+    normalized = normalize_with_dataset(cleaned)
+    norm_names = [item["normalized"] for item in normalized]
+    assert "aloe vera juice" in norm_names or "aloe vera" in norm_names
+    assert "salicylic acid" in norm_names
+    assert any("green tea" in name or "camellia sinensis" in name for name in norm_names)
+
+
+def test_clean_and_normalize_ignores_full_bottle_directions_and_marketing():
+    raw = (
+        "R1- BR1E1435 05-25 04-28 DIRECTIONS: Apply to wet face and massage gently for 30 seconds. "
+        "Rinse & pat dry. CAUTION: Take a patch test, avoid direct contact with eyes. "
+        "INCREDIENTS - alog vera juice, salicylic acid, cica extract, creen tea extract. "
+        "FOR EXTERNAL USE ONLY. STORE IN A COOL & DRY PLACE. FACE WASH. MADE IN INDIA. "
+        "NET VOL 15ml. MRP Rs 99. MARKETED BY: Dot & Key Wellness Pvt Ltd. care@dotandkey.com"
+    )
+    cleaned = clean_ingredients(raw)
+    assert cleaned == [
+        "alog vera juice",
+        "salicylic acid",
+        "cica extract",
+        "creen tea extract",
+    ]
+    normalized = normalize_with_dataset(cleaned)
+    assert all(item["is_ingredient"] for item in normalized)
+
+
+def test_normalize_drops_packaging_noise_when_no_ingredients_header():
+    raw = (
+        "Apply to wet face, rinse pat dry, aqua, glycerin, niacinamide, "
+        "dermatologically tested, mrp rs 199, net vol 15ml, dot key wellness pvt ltd"
+    )
+    cleaned = clean_ingredients(raw)
+    assert cleaned == ["aqua", "glycerin", "niacinamide"]
+
+
+def test_clean_real_raw_easyocr_tube_output_ignores_caution_and_address():
+    raw = (
+        "[ R1- BRHE1425 05725 04+728 DRECTCONSGsARonst? arOstaryand mnoseage gonlly 6t30 seconds, "
+        "Epat dryx CAUTION: ?leese readtha Ingredient lobdl cerefully baoree Aelocteck6 to check for "
+        "specific allere# concerns Fays Helng WARNING:Not to be uscd ter chitdren under three Hanor891. "
+        "TEY INGREDIENTS; Alog Vera Juice, Salicylk Acia {aertract, Grecn Tea Extract, "
+        "ERETERIAL Use ONLY; SToRE INA COOL_DrkFLIAE Poewash MADEININdIA EitetADORESS 0F THEMFQ "
+        "ARST Two CHARACTERS OF nie edCEE@ FeEBeLow_ MIRsH GLOBAL PVILLTD"
+    )
+    cleaned = clean_ingredients(raw)
+    normalized = normalize_with_dataset(cleaned)
+    norm_names = [item["normalized"] for item in normalized]
+    assert "aloe vera juice" in norm_names
+    assert "salicylic acid" in norm_names
+    assert "green tea extract" in norm_names
+    assert not any("caution" in name or "madeinindia" in name or "warning" in name for name in norm_names)
+
+
 def test_clean_and_normalize_real_product_from_member1_db():
     import sqlite3
 

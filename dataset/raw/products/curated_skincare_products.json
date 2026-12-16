@@ -1,0 +1,358 @@
+[
+  {
+    "id": "curated-minimalist-niacinamide-10",
+    "name": "Minimalist 10% Niacinamide Face Serum",
+    "brand": "Minimalist",
+    "normalized_category": "Serum",
+    "price": 599,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "acne-prone"],
+    "ingredients_text": "Aqua, Niacinamide, Glycerin, Butylene Glycol, Dimethyl Isosorbide, Propanediol, Ethoxydiglycol, Acetyl Glucosamine, Pseudoalteromonas Ferment Extract, Zinc PCA, Zinc Glycinate, Allantoin, Sodium Hyaluronate, Hydroxyethylcellulose, Phenoxyethanol, Xanthan Gum, Lecithin, Sclerotium Gum, Pullulan, Ethylhexylglycerin"
+  },
+  {
+    "id": "curated-minimalist-niacinamide-5",
+    "name": "Minimalist 5% Niacinamide Face Serum",
+    "brand": "Minimalist",
+    "normalized_category": "Serum",
+    "price": 599,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["dry", "sensitive", "normal", "combination"],
+    "ingredients_text": "Aqua, Niacinamide, Dimethyl Isosorbide, Avena Sativa Kernel Extract, Ethoxydiglycol, Propanediol, Bifida Ferment Lysate, Sodium Hyaluronate, Phenoxyethanol, Pentylene Glycol, Ethylhexylglycerin, Hydrolyzed Hyaluronic Acid, Pullulan, Xanthan Gum, Sclerotium Gum, Lecithin, Trisodium Ethylenediamine Disuccinate"
+  },
+  {
+    "id": "curated-minimalist-salicylic-2",
+    "name": "Minimalist 2% Salicylic Acid Face Serum",
+    "brand": "Minimalist",
+    "normalized_category": "Serum",
+    "price": 549,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "acne-prone"],
+    "ingredients_text": "Aloe Barbadensis Leaf Juice, Dimethyl Isosorbide, Propylene Glycol, Salicylic Acid, Propanediol, Ethoxydiglycol, Phenoxyethanol, Pullulan, Ethylhexylglycerin, Hydroxyethylcellulose, Xanthan Gum, Sclerotium Gum, Sodium Hydroxide, Trisodium Ethylenediamine Disuccinate, Lecithin"
+  },
+  {
+    "id": "curated-minimalist-alpha-arbutin-2",
+    "name": "Minimalist 2% Alpha Arbutin Face Serum",
+    "brand": "Minimalist",
+    "normalized_category": "Serum",
+    "price": 549,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "dry", "combination", "normal"],
+    "ingredients_text": "Aqua, Dimethyl Isosorbide, Alpha-Arbutin, Ethoxydiglycol, Pentylene Glycol, PEG-40 Hydrogenated Castor Oil, Ferulic Acid, Sodium Hyaluronate, 4-Butylresorcinol, Hydroxyethylcellulose, Hydrolyzed Hyaluronic Acid, PEG/PPG-17/6 Copolymer, Xanthan Gum, Lecithin, Sclerotium Gum, Pullulan, Phenoxyethanol, Ethylhexylglycerin, Trisodium Ethylenediamine Disuccinate"
+  },
+  {
+    "id": "curated-minimalist-vitamin-c-10",
+    "name": "Minimalist 10% Vitamin C Face Serum",
+    "brand": "Minimalist",
+    "normalized_category": "Serum",
+    "price": 699,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["dry", "normal", "combination", "oily", "sensitive"],
+    "ingredients_text": "Centella Asiatica Leaf Extract, 3-O-Ethyl Ascorbic Acid, Dimethyl Isosorbide, Ethoxydiglycol, Glycerin, Sodium Gluconate, Acetyl Glucosamine, Gluconolactone, Citric Acid, Pentylene Glycol, Sodium Hyaluronate, Pullulan, Hydroxyethylcellulose, Hydrolyzed Sodium Hyaluronate, Xanthan Gum, Sclerotium Gum, Phenoxyethanol, Ethylhexylglycerin, Lecithin, PEG/PPG-17/6 Copolymer, Trisodium Ethylenediamine Disuccinate, Sodium Citrate, Lactic Acid"
+  },
+  {
+    "id": "curated-minimalist-retinol-03",
+    "name": "Minimalist 0.3% Retinol Face Serum",
+    "brand": "Minimalist",
+    "normalized_category": "Serum",
+    "price": 599,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["dry", "normal", "combination", "oily"],
+    "ingredients_text": "Caprylic/Capric Triglyceride, Isododecane, Squalane, Coco-Caprylate/Caprate, Triheptanoin, Tocopheryl Acetate, Bakuchiol, Retinol, Polysorbate 20, Ubiquinone, BHT"
+  },
+  {
+    "id": "curated-minimalist-hyaluronic-pga-2",
+    "name": "Minimalist 2% Hyaluronic Acid + PGA Face Serum",
+    "brand": "Minimalist",
+    "normalized_category": "Serum",
+    "price": 599,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["dry", "sensitive", "normal", "combination", "oily"],
+    "ingredients_text": "Aqua, Sodium Hyaluronate Crosspolymer, Glyceryl Glucoside, Butylene Glycol, Glycerin, Sodium Polyglutamate, Methyl Gluceth-20, Dimethyl Isosorbide, Trehalose, Sodium Hyaluronate, Saccharomyces/Copper Ferment, Hydrolyzed Sodium Hyaluronate, Bacillus/Soybean Ferment Extract, Betaine, Panthenol, Pentylene Glycol, Biosaccharide Gum-1, Sodium Acetylated Hyaluronate, Phenoxyethanol, Chlorphenesin, Ethylhexylglycerin, Ethoxydiglycol"
+  },
+  {
+    "id": "curated-minimalist-tranexamic-3",
+    "name": "Minimalist 3% Tranexamic Acid Face Serum",
+    "brand": "Minimalist",
+    "normalized_category": "Serum",
+    "price": 649,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "normal", "dry"],
+    "ingredients_text": "Aqua, Avena Sativa Kernel Extract, Tranexamic Acid, Dimethyl Isosorbide, Mandelic Acid, Pentylene Glycol, Methylpropanediol, Acetyl Glucosamine, Hydroxyphenoxy Propionic Acid, Sodium Hyaluronate, Salicylic Acid, Phenoxyethanol, Ethylhexylglycerin, Hydroxyethylcellulose, Trisodium Ethylenediamine Disuccinate"
+  },
+  {
+    "id": "curated-minimalist-salicylic-cleanser",
+    "name": "Minimalist 2% Salicylic Acid + LHA Cleanser",
+    "brand": "Minimalist",
+    "normalized_category": "Cleanser",
+    "price": 299,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "acne-prone"],
+    "ingredients_text": "Aqua, Glycerin, Cocamidopropyl Betaine, Propanediol, Sodium Lauroyl Methyl Isethionate, Xylitylglucoside, Anhydroxylitol, Xylitol, PEG-150 Pentaerythrityl Tetrastearate, PEG-120 Methyl Glucose Dioleate, Salicylic Acid, Betaine, Avena Sativa Kernel Extract, Pentylene Glycol, Capryloyl Salicylic Acid, Panthenol, Allantoin, Zinc PCA, Sodium PCA, Coco-Glucoside, Glyceryl Oleate, Phenoxyethanol, Ethylhexylglycerin, Trisodium Ethylenediamine Disuccinate, Lactic Acid, Citric Acid, Sodium Citrate, Sodium Hydroxide"
+  },
+  {
+    "id": "curated-minimalist-vitamin-b5-moisturizer",
+    "name": "Minimalist 10% Vitamin B5 Gel Moisturizer",
+    "brand": "Minimalist",
+    "normalized_category": "Moisturizer",
+    "price": 349,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "acne-prone", "sensitive"],
+    "ingredients_text": "Aqua, Panthenol, Betaine, Glycerin, Sodium Hyaluronate, Zinc Gluconate, Magnesium Aspartate, Copper Gluconate, Biosaccharide Gum-1, Phenoxyethanol, Ethylhexylglycerin, Polyacrylate Crosspolymer-6, Trisodium Ethylenediamine Disuccinate"
+  },
+  {
+    "id": "curated-minimalist-spf50-sunscreen",
+    "name": "Minimalist Multi-Vitamin SPF 50 PA++++ Sunscreen",
+    "brand": "Minimalist",
+    "normalized_category": "Sunscreen",
+    "price": 399,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["dry", "normal", "combination", "oily"],
+    "ingredients_text": "Aqua, Niacinamide, Panthenol, Linoleic Acid, Linolenic Acid, Tocopheryl Acetate, Retinol, Allantoin, Sodium Hyaluronate, Octocrylene, Diisopropyl Adipate, Propylene Glycol Dicaprylate/Dicaprate, C12-15 Alkyl Benzoate, Diisopropyl Sebacate, Butyl Methoxydibenzoylmethane, Isododecane, Arachidyl Alcohol, Behenyl Alcohol, Arachidyl Glucoside, Caprylic/Capric Triglyceride, Titanium Dioxide, Ethylhexyl Triazone, PEG-100 Stearate, Glyceryl Stearate, Butylene Glycol, Polysorbate 20, Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Xanthan Gum, Phenoxyethanol, Ethylhexylglycerin, Trisodium Ethylenediamine Disuccinate"
+  },
+  {
+    "id": "curated-minimalist-pha-toner",
+    "name": "Minimalist PHA 3% + Biotics Alcohol-Free Toner",
+    "brand": "Minimalist",
+    "normalized_category": "Toner",
+    "price": 399,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["sensitive", "dry", "normal", "combination", "oily"],
+    "ingredients_text": "Aqua, Gluconolactone, Niacinamide, Butylene Glycol, Methylpropanediol, Inulin, Lactococcus Ferment Lysate, Saccharide Isomerate, Cucumis Sativus Fruit Extract, Xylitylglucoside, Anhydroxylitol, Xylitol, Salicylic Acid, Allantoin, Trehalose, Glycerin, Sodium Polyglutamate, Sodium Hyaluronate, Panthenol, Ethoxydiglycol, Trisodium Ethylenediamine Disuccinate, Phenoxyethanol, Ethylhexylglycerin, 1,2-Hexanediol, Citric Acid, Sodium Citrate"
+  },
+  {
+    "id": "curated-ordinary-niacinamide-10-zinc",
+    "name": "Niacinamide 10% + Zinc 1%",
+    "brand": "The Ordinary",
+    "normalized_category": "Serum",
+    "price": 600,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "acne-prone"],
+    "ingredients_text": "Aqua, Niacinamide, Pentylene Glycol, Zinc PCA, Dimethyl Isosorbide, Tamarindus Indica Seed Gum, Xanthan Gum, Isoceteth-20, Ethoxydiglycol, Phenoxyethanol, Chlorphenesin"
+  },
+  {
+    "id": "curated-ordinary-hyaluronic-2-b5",
+    "name": "Hyaluronic Acid 2% + B5 (with Ceramides)",
+    "brand": "The Ordinary",
+    "normalized_category": "Serum",
+    "price": 950,
+    "price_source": "Retail reference (INR)",
+    "skin_types": ["dry", "sensitive", "normal", "combination", "oily"],
+    "ingredients_text": "Aqua, Sodium Hyaluronate, Propanediol, Pentylene Glycol, Hydrolyzed Hyaluronic Acid, Sodium Hyaluronate Crosspolymer, Phospholipids, Sphingolipids, Panthenol, Ahnfeltiopsis Concinna Extract, Glycerin, Polysorbate 20, Citric Acid, Sodium Citrate, p-Anisic Acid, Tocopherol, Trisodium Ethylenediamine Disuccinate, Caprylyl Glycol, Ethoxydiglycol, Ethylhexylglycerin, Hexylene Glycol, Phenoxyethanol, Chlorphenesin"
+  },
+  {
+    "id": "curated-dermaco-niacinamide-10",
+    "name": "The Derma Co 10% Niacinamide Face Serum",
+    "brand": "The Derma Co.",
+    "normalized_category": "Serum",
+    "price": 499,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "acne-prone"],
+    "ingredients_text": "Aqua, Niacinamide, Propanediol, Ethoxydiglycol, Glycerin, Zinc PCA, Dimethyl Isosorbide, Pentylene Glycol, Hydroxyethylcellulose, Phenoxyethanol, Ethylhexylglycerin"
+  },
+  {
+    "id": "curated-dermaco-hyaluronic-sunscreen",
+    "name": "The Derma Co 1% Hyaluronic Sunscreen Aqua Gel SPF 50",
+    "brand": "The Derma Co.",
+    "normalized_category": "Sunscreen",
+    "price": 499,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "normal", "sensitive"],
+    "ingredients_text": "Aqua, Propylene Glycol, Ethylhexyl Methoxycinnamate, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Hyaluronic Acid, Tocopheryl Acetate, Niacinamide, Silanetriol, Sodium Hyaluronate, Ethylhexylglycerin, Phenoxyethanol"
+  },
+  {
+    "id": "curated-plum-vitamin-c-15",
+    "name": "Plum 15% Vitamin C & Mandarin Face Serum",
+    "brand": "Plum",
+    "normalized_category": "Serum",
+    "price": 550,
+    "price_source": "Retail reference (INR)",
+    "skin_types": ["normal", "combination", "oily", "dry"],
+    "ingredients_text": "Aqua, 3-O-Ethyl Ascorbic Acid, Propanediol, Betaine, Isodecyl Neopentanoate, Ethoxydiglycol, Sodium Citrate, Citric Acid, Citrus Reticulata Peel Extract, Terminalia Ferdinandiana Fruit Extract, Rosa Damascena Extract, Benzyl Alcohol, Hydroxyacetophenone, Caprylyl Glycol, Trilaureth-4 Phosphate, Sodium Polyacryloyldimethyl Taurate, Xanthan Gum, Sodium Gluconate"
+  },
+  {
+    "id": "curated-plum-green-tea-moisturizer",
+    "name": "Plum Green Tea Oil-Free Moisturizer",
+    "brand": "Plum",
+    "normalized_category": "Moisturizer",
+    "price": 470,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination", "acne-prone"],
+    "ingredients_text": "Aqua, Aloe Barbadensis Leaf Juice, Betaine, Niacinamide, Camellia Sinensis Leaf Extract, Sodium Hyaluronate, Squalane, Terminalia Ferdinandiana Fruit Extract, Salix Alba Bark Extract, Glycerin, Propanediol, Sodium PCA, Ammonium Acryloyldimethyltaurate/VP Copolymer, Xylitylglucoside, Anhydroxylitol, Xylitol, Benzyl Alcohol, Phenoxyethanol, Ethylhexylglycerin, Sodium Gluconate"
+  },
+  {
+    "id": "curated-dotkey-barrier-repair-moisturizer",
+    "name": "Dot & Key Barrier Repair Hydrating Face Moisturizer",
+    "brand": "Dot & Key",
+    "normalized_category": "Moisturizer",
+    "price": 395,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["dry", "sensitive", "normal"],
+    "ingredients_text": "Aqua, Caprylic/Capric Triglyceride, Glycerin, Glyceryl Stearate, Cetearyl Olivate, Sorbitan Olivate, Dimethicone, Ceramide NP, Ceramide AP, Ceramide EOP, Hyaluronic Acid, Oryza Sativa Bran Water, Cholesterol, Xylitylglucoside, Anhydroxylitol, Xylitol, Tocopheryl Acetate"
+  },
+  {
+    "id": "curated-cerave-foaming-cleanser",
+    "name": "CeraVe Foaming Facial Cleanser",
+    "brand": "CeraVe",
+    "normalized_category": "Cleanser",
+    "skin_types": ["oily", "combination", "normal"],
+    "ingredients_text": "Aqua, Cocamidopropyl Hydroxysultaine, Glycerin, Sodium Lauroyl Sarcosinate, PEG-150 Pentaerythrityl Tetrastearate, Niacinamide, PEG-6 Caprylic/Capric Glycerides, Sodium Methyl Cocoyl Taurate, Propylene Glycol, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Methylparaben, Sodium Chloride, Sodium Lauroyl Lactylate, Cholesterol, Disodium EDTA, Propylparaben, Citric Acid, Tetrasodium EDTA, Phytosphingosine, Xanthan Gum, Sodium Hyaluronate"
+  },
+  {
+    "id": "curated-cerave-hydrating-cleanser",
+    "name": "CeraVe Hydrating Facial Cleanser",
+    "brand": "CeraVe",
+    "normalized_category": "Cleanser",
+    "skin_types": ["dry", "sensitive", "normal"],
+    "ingredients_text": "Aqua, Glycerin, Cetearyl Alcohol, PEG-40 Stearate, Stearyl Alcohol, Potassium Phosphate, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Glyceryl Stearate, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium EDTA, Dipotassium Phosphate, Tocopherol, Phytosphingosine, Xanthan Gum, Cetyl Alcohol, Polysorbate 20, Ethylhexylglycerin"
+  },
+  {
+    "id": "curated-cerave-daily-lotion",
+    "name": "CeraVe Daily Moisturizing Lotion",
+    "brand": "CeraVe",
+    "normalized_category": "Moisturizer",
+    "skin_types": ["dry", "normal", "sensitive"],
+    "ingredients_text": "Aqua, Glycerin, Caprylic/Capric Triglyceride, Cetearyl Alcohol, Cetyl Alcohol, Potassium Phosphate, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Dimethicone, Ceteareth-20, Behentrimonium Methosulfate, Methylparaben, Sodium Lauroyl Lactylate, Cholesterol, Disodium EDTA, Dipotassium Phosphate, Propylparaben, Hydrolyzed Hyaluronic Acid, Phytosphingosine, Xanthan Gum, Polysorbate 20, Polyglyceryl-3 Diisostearate"
+  },
+  {
+    "id": "curated-cerave-moisturizing-cream",
+    "name": "CeraVe Moisturizing Cream",
+    "brand": "CeraVe",
+    "normalized_category": "Moisturizer",
+    "skin_types": ["dry", "sensitive"],
+    "ingredients_text": "Aqua, Glycerin, Cetearyl Alcohol, Caprylic/Capric Triglyceride, Cetyl Alcohol, Ceteareth-20, Petrolatum, Potassium Phosphate, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Dimethicone, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium EDTA, Dipotassium Phosphate, Tocopherol, Phytosphingosine, Xanthan Gum, Ethylhexylglycerin"
+  },
+  {
+    "id": "curated-cerave-am-spf30",
+    "name": "CeraVe AM Facial Moisturizing Lotion SPF 30",
+    "brand": "CeraVe",
+    "normalized_category": "Sunscreen",
+    "skin_types": ["dry", "normal", "combination"],
+    "ingredients_text": "Homosalate, Meradimate, Octinoxate, Octocrylene, Zinc Oxide, Aqua, Niacinamide, Cetearyl Alcohol, Glycerin, Dimethicone, Behentrimonium Methosulfate, Ceramide NP, Ceramide AP, Ceramide EOP, Hyaluronic Acid, Sodium Hydroxide, Aluminum Starch Octenylsuccinate, Hydroxyethylcellulose, Methylparaben, Disodium EDTA, Propylparaben, Sodium Lauroyl Lactylate, Phytosphingosine, Cholesterol, Carbomer, Xanthan Gum"
+  },
+  {
+    "id": "curated-cerave-pm-lotion",
+    "name": "CeraVe PM Facial Moisturizing Lotion",
+    "brand": "CeraVe",
+    "normalized_category": "Moisturizer",
+    "skin_types": ["oily", "combination", "normal", "dry", "sensitive"],
+    "ingredients_text": "Aqua, Glycerin, Caprylic/Capric Triglyceride, Niacinamide, Cetearyl Alcohol, Potassium Phosphate, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Dimethicone, Ceteareth-20, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium EDTA, Dipotassium Phosphate, Caprylyl Glycol, Phytosphingosine, Xanthan Gum, Polyglyceryl-3 Diisostearate, Ethylhexylglycerin"
+  },
+  {
+    "id": "curated-cetaphil-gentle-cleanser",
+    "name": "Cetaphil Gentle Skin Cleanser",
+    "brand": "Cetaphil",
+    "normalized_category": "Cleanser",
+    "skin_types": ["dry", "sensitive", "normal"],
+    "ingredients_text": "Aqua, Glycerin, Cetearyl Alcohol, Panthenol, Niacinamide, Pantolactone, Xanthan Gum, Sodium Cocoyl Isethionate, Sodium Benzoate, Citric Acid"
+  },
+  {
+    "id": "curated-cetaphil-moisturising-cream",
+    "name": "Cetaphil Moisturising Cream",
+    "brand": "Cetaphil",
+    "normalized_category": "Moisturizer",
+    "skin_types": ["dry", "sensitive"],
+    "ingredients_text": "Aqua, Glycerin, Petrolatum, Dicaprylyl Ether, Dimethicone, Glyceryl Stearate, Cetyl Alcohol, Helianthus Annuus Seed Oil, PEG-30 Stearate, Panthenol, Niacinamide, Prunus Amygdalus Dulcis Oil, Tocopherol, Tocopheryl Acetate, Pantolactone, Dimethiconol, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Carbomer, Propylene Glycol, BHT, Disodium EDTA, Benzyl Alcohol, Phenoxyethanol, Sodium Hydroxide, Citric Acid"
+  },
+  {
+    "id": "curated-simple-refreshing-wash",
+    "name": "Simple Refreshing Facial Wash",
+    "brand": "Simple",
+    "normalized_category": "Cleanser",
+    "skin_types": ["sensitive", "oily", "combination", "normal"],
+    "ingredients_text": "Aqua, Cocamidopropyl Betaine, Propylene Glycol, Hydroxypropyl Methylcellulose, Panthenol, Disodium EDTA, Sodium Chloride, Sodium Hydroxide, Phenoxyethanol, Sodium Benzoate, Tocopheryl Acetate, Citric Acid"
+  },
+  {
+    "id": "curated-simple-light-moisturiser",
+    "name": "Simple Hydrating Light Moisturiser",
+    "brand": "Simple",
+    "normalized_category": "Moisturizer",
+    "skin_types": ["sensitive", "oily", "combination", "normal"],
+    "ingredients_text": "Aqua, Glycerin, Paraffinum Liquidum, Polyglyceryl-3 Methylglucose Distearate, Niacinamide, Cetyl Palmitate, Dimethicone, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Stearic Acid, Borago Officinalis Seed Oil, Caprylyl Glycol, Carbomer, Cetyl Alcohol, Disodium EDTA, Lactic Acid, Panthenol, Pantolactone, Pentylene Glycol, Phenoxyethanol, Potassium Carbonate, Potassium Hydroxide, Citric Acid, Bisabolol, Serine, Sodium Lactate, Sorbitol, Tocopheryl Acetate, Urea, Allantoin, Sodium Chloride"
+  },
+  {
+    "id": "curated-cosrx-snail-96",
+    "name": "COSRX Advanced Snail 96 Mucin Power Essence",
+    "brand": "COSRX",
+    "normalized_category": "Serum",
+    "price": 1450,
+    "price_source": "Retail reference (INR)",
+    "skin_types": ["dry", "sensitive", "combination", "normal"],
+    "ingredients_text": "Snail Secretion Filtrate, Betaine, Butylene Glycol, 1,2-Hexanediol, Sodium Polyacrylate, Phenoxyethanol, Sodium Hyaluronate, Allantoin, Ethyl Hexanediol, Carbomer, Panthenol, Arginine"
+  },
+  {
+    "id": "curated-cosrx-low-ph-cleanser",
+    "name": "COSRX Low pH Good Morning Gel Cleanser",
+    "brand": "COSRX",
+    "normalized_category": "Cleanser",
+    "price": 1100,
+    "price_source": "Retail reference (INR)",
+    "skin_types": ["oily", "combination"],
+    "ingredients_text": "Aqua, Cocamidopropyl Betaine, Polysorbate 20, Sodium Lauroyl Methyl Isethionate, Sodium Chloride, Butylene Glycol, Disodium EDTA, Caprylyl Glycol, Ethylhexylglycerin, Citric Acid, Citrus Limon Peel Oil, Allantoin, Sodium Citrate, 1,2-Hexanediol, Betaine Salicylate, Ethyl Hexanediol, Nelumbo Nucifera Extract, Pinus Palustris Leaf Extract, Pueraria Lobata Root Extract, Oenothera Biennis Flower Extract, Melaleuca Alternifolia Leaf Oil, Limonene"
+  },
+  {
+    "id": "curated-lrp-anthelios-uvmune",
+    "name": "La Roche-Posay Anthelios UVmune 400 Invisible Fluid SPF 50+",
+    "brand": "La Roche-Posay",
+    "normalized_category": "Sunscreen",
+    "price": 1550,
+    "price_source": "Retail reference (INR)",
+    "skin_types": ["oily", "combination", "normal"],
+    "ingredients_text": "Aqua, Alcohol Denat., Triethyl Citrate, Diisopropyl Sebacate, Silica, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Ethylhexyl Salicylate, Ethylhexyl Triazone, Butyl Methoxydibenzoylmethane, Glycerin, Propanediol, C12-22 Alkyl Acrylate/Hydroxyethylacrylate Copolymer, Perlite, Tocopherol, Caprylic/Capric Triglyceride, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Caprylyl Glycol, Hydroxyethylcellulose, Terephthalylidene Dicamphor Sulfonic Acid, Triethanolamine, Trisodium Ethylenediamine Disuccinate"
+  },
+  {
+    "id": "curated-bioderma-sensibio-h2o",
+    "name": "Bioderma Sensibio H2O Micellar Water",
+    "brand": "Bioderma",
+    "normalized_category": "Cleanser",
+    "price": 849,
+    "price_source": "Retail reference (INR)",
+    "skin_types": ["sensitive", "dry", "normal"],
+    "ingredients_text": "Aqua, PEG-6 Caprylic/Capric Glycerides, Fructooligosaccharides, Mannitol, Xylitol, Rhamnose, Cucumis Sativus Fruit Extract, Propylene Glycol, Cetrimonium Bromide, Disodium EDTA"
+  },
+  {
+    "id": "curated-bioderma-atoderm-ultra",
+    "name": "Bioderma Atoderm Crème Ultra",
+    "brand": "Bioderma",
+    "normalized_category": "Moisturizer",
+    "price": 799,
+    "price_source": "Retail reference (INR)",
+    "skin_types": ["dry", "sensitive", "normal"],
+    "ingredients_text": "Aqua, Paraffinum Liquidum, Glycerin, Brassica Campestris Seed Oil, Sodium Polyacrylate, Pentylene Glycol, Cetearyl Alcohol, 1,2-Hexanediol, Caprylyl Glycol, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Sodium Citrate, Xylitol, Cetearyl Glucoside, Mannitol, Tocopherol, Rhamnose, Xylitylglucoside, Helianthus Annuus Seed Oil, Anhydroxylitol, Niacinamide, Glucose, Fructooligosaccharides, Caprylic/Capric Triglyceride, Laminaria Ochroleuca Extract"
+  },
+  {
+    "id": "curated-paulas-choice-2-bha",
+    "name": "Paula's Choice Skin Perfecting 2% BHA Liquid Exfoliant",
+    "brand": "Paula's Choice",
+    "normalized_category": "Exfoliator",
+    "skin_types": ["oily", "combination", "acne-prone"],
+    "ingredients_text": "Aqua, Methylpropanediol, Butylene Glycol, Salicylic Acid, Polysorbate 20, Camellia Oleifera Leaf Extract, Sodium Hydroxide, Tetrasodium EDTA"
+  },
+  {
+    "id": "curated-neutrogena-hydro-boost",
+    "name": "Neutrogena Hydro Boost Water Gel",
+    "brand": "Neutrogena",
+    "normalized_category": "Moisturizer",
+    "skin_types": ["oily", "combination", "normal"],
+    "ingredients_text": "Aqua, Glycerin, Dimethicone, Cetearyl Olivate, Sorbitan Olivate, Polyacrylate Crosspolymer-6, Betaine, Caprylyl Glycol, Synthetic Beeswax, Ethylhexylglycerin, Pentylene Glycol, Sodium PCA, Fructose, Dimethicone Crosspolymer, Sodium Hyaluronate, Dimethiconol, Sodium Lactate, Urea, Citric Acid, PCA, Fragrance, Sodium Hydroxide, Maltose, Serine, Alanine, Glycine, Sodium Chloride, Trehalose, Allantoin, Glutamic Acid, Lysine HCl, Threonine, Arginine, Glucose, Proline"
+  },
+  {
+    "id": "curated-reequil-ultra-matte-spf50",
+    "name": "Re'equil Ultra Matte Dry Touch Sunscreen SPF 50",
+    "brand": "Re'equil",
+    "normalized_category": "Sunscreen",
+    "price": 645,
+    "price_source": "Brand MRP (INR)",
+    "skin_types": ["oily", "combination"],
+    "ingredients_text": "Cyclopentasiloxane, Dimethicone/Vinyl Dimethicone Crosspolymer, Ethylhexyl Methoxycinnamate, Caprylyl Methicone, Neopentyl Glycol Diheptanoate, Diethylhexyl Butamido Triazone, Zinc Oxide, Diethylamino Hydroxybenzoyl Hexyl Benzoate, PEG-12 Dimethicone/PPG-20 Crosspolymer, Tapioca Starch, Titanium Dioxide, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Caprylic/Capric Triglyceride, Dicaprylyl Carbonate, Physalis Angulata Extract, Alumina, Triethoxycaprylylsilane, Polymethylsilsesquioxane, Simethicone, Dimethylmethoxy Chromanol, Tocopherol, Fragrance"
+  },
+  {
+    "id": "curated-boj-relief-sun-spf50",
+    "name": "Beauty of Joseon Relief Sun: Rice + Probiotics SPF50+ PA++++",
+    "brand": "Beauty of Joseon",
+    "normalized_category": "Sunscreen",
+    "price": 1400,
+    "price_source": "Retail reference (INR)",
+    "skin_types": ["dry", "sensitive", "normal", "combination"],
+    "ingredients_text": "Aqua, Oryza Sativa Extract, Dibutyl Adipate, Propanediol, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Polymethylsilsesquioxane, Ethylhexyl Triazone, Niacinamide, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Coco-Caprylate/Caprate, Caprylyl Methicone, Diethylhexyl Butamido Triazone, Glycerin, Butylene Glycol, Oryza Sativa Germ Extract, Camellia Sinensis Leaf Extract, Lactobacillus/Pumpkin Ferment Extract, Bacillus/Soybean Ferment Extract, Saccharum Officinarum Extract, Macrocystis Pyrifera Extract, Cocos Nucifera Fruit Extract, Panax Ginseng Root Extract, Monascus/Rice Ferment, Pentylene Glycol, Behenyl Alcohol, Polyglyceryl-3 Methylglucose Distearate, Decyl Glucoside, Tromethamine, Carbomer, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, 1,2-Hexanediol, Sodium Stearoyl Glutamate, Polyacrylate Crosspolymer-6, Ethylhexylglycerin, Adenosine, Xanthan Gum, Tocopherol, Lactobacillus/Rice Ferment, Aspergillus Ferment, Saccharomyces/Rice Ferment Filtrate"
+  }
+]

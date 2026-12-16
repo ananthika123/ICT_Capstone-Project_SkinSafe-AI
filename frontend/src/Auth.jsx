@@ -1,8 +1,8 @@
 
 import { useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
 
-export default function Auth({ onAuthSuccess }) {
+export default function Auth({ onAuthSuccess, onGuest }) {
   const [isLogin, setIsLogin] = useState(true);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -13,6 +13,13 @@ export default function Auth({ onAuthSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage("");
+
+    if (!isSupabaseConfigured || !supabase) {
+      setMessage(
+        "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to frontend/.env to enable accounts, or continue as guest."
+      );
+      return;
+    }
 
     if (password.length < 6) {
       setMessage("Password must contain at least 6 characters.");
@@ -63,8 +70,8 @@ export default function Auth({ onAuthSuccess }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f7f8f3] p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-lg">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="glass-surface w-full max-w-md rounded-3xl p-8 shadow-xl">
         <div className="text-center mb-8">
           <div className="text-3xl mb-3">🌿</div>
           <h1 className="text-3xl font-bold text-[#344b38]">
@@ -150,6 +157,16 @@ export default function Auth({ onAuthSuccess }) {
             {isLogin ? "Sign Up" : "Log In"}
           </button>
         </p>
+
+        {onGuest && (
+          <button
+            type="button"
+            onClick={onGuest}
+            className="mt-4 w-full rounded-xl border border-gray-200 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+          >
+            Back / Continue as Guest
+          </button>
+        )}
       </div>
     </div>
   );

@@ -58,6 +58,26 @@ function SkinProfile({ onBack, onSave }) {
       setLoading(true);
       setError("");
 
+      if (!supabase) {
+        try {
+          const cached = JSON.parse(localStorage.getItem("skinProfile") || "null");
+          if (cached && active) {
+            setFormData({
+              name: cached.name || "",
+              skinType: cached.skinType || "",
+              sensitivity: cached.sensitivity || "",
+              allergies: cached.allergies || "",
+              avoidIngredients: cached.avoidIngredients || "",
+              concerns: Array.isArray(cached.concerns) ? cached.concerns : [],
+            });
+          }
+        } catch {
+          // Ignore invalid cached profile
+        }
+        if (active) setLoading(false);
+        return;
+      }
+
       const { data: authData, error: authError } = await supabase.auth.getUser();
 
       if (authError || !authData?.user) {
@@ -144,6 +164,16 @@ function SkinProfile({ onBack, onSave }) {
     setMessage("");
 
     try {
+      if (!supabase) {
+        localStorage.setItem("skinProfile", JSON.stringify(formData));
+        setSaved(true);
+        setMessage("Your skin profile has been saved locally!");
+        if (onSave) {
+          onSave(formData);
+        }
+        return;
+      }
+
       const { data: authData, error: authError } = await supabase.auth.getUser();
 
       if (authError || !authData?.user) {
@@ -203,10 +233,10 @@ function SkinProfile({ onBack, onSave }) {
   };
 
   const inputStyle =
-    "w-full rounded-2xl border border-[#e5e6dc] bg-[#fffefa] px-4 py-3.5 text-[#344b3a] outline-none transition focus:border-[#789477] focus:ring-2 focus:ring-[#789477]/15";
+    "w-full rounded-2xl border border-white/75 bg-white/70 px-4 py-3.5 text-[#344b3a] backdrop-blur-md outline-none transition focus:border-[#789477] focus:ring-2 focus:ring-[#789477]/15";
 
   return (
-    <main className="min-h-screen bg-[#f5f3eb] px-4 py-8 sm:px-6 sm:py-12">
+    <main className="min-h-screen px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-4xl">
 
         {/* Header */}
@@ -218,7 +248,7 @@ function SkinProfile({ onBack, onSave }) {
           Back
         </button>
 
-        <div className="mb-8 overflow-hidden rounded-[2rem] bg-[#244b38] p-7 text-white sm:p-10">
+        <div className="mb-8 overflow-hidden rounded-[2rem] border border-white/20 bg-gradient-to-br from-[#183b2d] via-[#1f4736] to-[#244b38] p-7 text-white shadow-xl sm:p-10">
           <div className="flex items-center gap-3">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10">
               <Leaf size={25} />
@@ -243,7 +273,7 @@ function SkinProfile({ onBack, onSave }) {
         </div>
 
         {loading ? (
-          <div className="rounded-2xl border border-[#e8e5db] bg-[#fffefa] p-6 text-center text-[#58745a]">
+          <div className="glass-surface rounded-2xl p-6 text-center text-[#58745a]">
             Loading your saved skin profile...
           </div>
         ) : (
@@ -253,7 +283,7 @@ function SkinProfile({ onBack, onSave }) {
           )}
 
           {/* Name */}
-          <section className="rounded-[2rem] border border-[#e8e5db] bg-[#fffefa] p-6 shadow-sm sm:p-8">
+          <section className="glass-surface rounded-[2rem] p-6 sm:p-8">
             <div className="mb-5 flex items-center gap-3">
               <span className="rounded-xl bg-[#e8eee4] p-3 text-[#476b4d]">
                 <UserRound size={21} />
@@ -278,7 +308,7 @@ function SkinProfile({ onBack, onSave }) {
           </section>
 
           {/* Skin Type */}
-          <section className="rounded-[2rem] border border-[#e8e5db] bg-[#fffefa] p-6 shadow-sm sm:p-8">
+          <section className="glass-surface rounded-[2rem] p-6 sm:p-8">
             <div className="mb-6 flex items-center gap-3">
               <span className="rounded-xl bg-[#e8eee4] p-3 text-[#476b4d]">
                 <Droplets size={21} />
@@ -329,7 +359,7 @@ function SkinProfile({ onBack, onSave }) {
           </section>
 
           {/* Concerns */}
-          <section className="rounded-[2rem] border border-[#e8e5db] bg-[#fffefa] p-6 shadow-sm sm:p-8">
+          <section className="glass-surface rounded-[2rem] p-6 sm:p-8">
             <div className="mb-5 flex items-center gap-3">
               <span className="rounded-xl bg-[#e8eee4] p-3 text-[#476b4d]">
                 <Heart size={21} />
@@ -364,7 +394,7 @@ function SkinProfile({ onBack, onSave }) {
           </section>
 
           {/* Sensitivity */}
-          <section className="rounded-[2rem] border border-[#e8e5db] bg-[#fffefa] p-6 shadow-sm sm:p-8">
+          <section className="glass-surface rounded-[2rem] p-6 sm:p-8">
             <div className="mb-5 flex items-center gap-3">
               <span className="rounded-xl bg-[#e8eee4] p-3 text-[#476b4d]">
                 <ShieldCheck size={21} />
@@ -406,7 +436,7 @@ function SkinProfile({ onBack, onSave }) {
           </section>
 
           {/* Allergies & Avoid List */}
-          <section className="rounded-[2rem] border border-[#e8e5db] bg-[#fffefa] p-6 shadow-sm sm:p-8">
+          <section className="glass-surface rounded-[2rem] p-6 sm:p-8">
             <div className="mb-5 flex items-center gap-3">
               <span className="rounded-xl bg-[#f2e9dc] p-3 text-[#927453]">
                 <Sparkles size={21} />
